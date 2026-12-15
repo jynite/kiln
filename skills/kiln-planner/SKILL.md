@@ -1,7 +1,7 @@
 ---
 name: kiln-planner
 # prettier-ignore
-description: Interactive planning system for novels using the Kiln Structure—a 36-beat narrative framework with three interwoven story strands (Quest, Fire, Bonds), five Firing Points, and a Mercy Engine. Use when user wants to plan a fantasy novel, provides a story premise/synopsis, asks to "plan my fantasy book," wants to create planning documents for an epic fantasy, or mentions the Kiln Structure. Guides users through multi-choice questions to generate 7 planning document categories (14 files total) from a simple premise.
+description: Interactive planning system for novels using the Kiln Structure—a 36-beat narrative framework with three interwoven story strands (Quest, Fire, Bonds), five Firing Points, and a Mercy Engine. Use when user wants to plan a fantasy novel, provides a story premise/synopsis, asks to "plan my fantasy book," wants to create planning documents for an epic fantasy, or mentions the Kiln Structure. Starts from what the author already knows, fills the rest of the plan from the premise, and asks only where it matters, to generate 7 planning document categories (14 files total).
 ---
 
 # Kiln Planner
@@ -10,7 +10,7 @@ Interactive planning system for novels using the Kiln Structure.
 
 ## Overview
 
-Starting from a simple premise, guide users through multi-choice questions to build seven interconnected planning document categories (14 files total):
+Starting from a premise and what the author already knows, fill about 90 planning variables, asking the author only where it matters, and build seven interconnected planning document categories (14 files total):
 
 1. **Kiln Thesis** — philosophical core
 2. **Strand Maps** — Quest, Fire, Bonds (3 separate maps)

@@ -105,14 +105,16 @@ def display_state(state: dict) -> None:
     
     # Current position
     current_doc = progress["current_document"]
-    current_q = progress["current_question"]
     
+    filled = list(iter_answers(state["answers"]))
+    by_kiln = sum(1 for _, obj in filled if isinstance(obj, dict) and obj.get("set_by") == "kiln")
+    print(f"   Variables filled: {len(filled)} ({by_kiln} by Kiln)")
+    print(f"   Question mode: {project.get('question_mode') or 'infer'}")
+
     if current_doc <= 9:
         doc_name = DOCUMENT_NAMES.get(current_doc, f"Document {current_doc}")
-        total_q = DOCUMENT_QUESTIONS.get(current_doc, "?")
         print(f"\nCurrent Position:")
         print(f"   Document {current_doc}: {doc_name}")
-        print(f"   Question {current_q} of {total_q}")
     else:
         print(f"\n[OK] All documents complete!")
 
@@ -200,6 +202,9 @@ def get_resume_info(state: dict) -> dict:
 
 
 def main():
+    # Author answers can hold any character; a cp1252 Windows console must not crash on them
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if len(sys.argv) < 2:
         print("Usage: python load_state.py <project_path> [--readback]")
         sys.exit(1)
@@ -217,7 +222,7 @@ def main():
         resume = get_resume_info(state)
         print(f"\nTo Resume:")
         print(f"   Continue from Document {resume['document']}: {resume['document_name']}")
-        print(f"   Starting at Question {resume['question']}")
+        print("   Start at the first variable with no answer (references/question-sequences.md)")
 
     except FileNotFoundError as e:
         print(f"[ERROR] {e}")

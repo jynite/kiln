@@ -281,6 +281,9 @@ def set_field(project_path: str, field: str, value: str) -> dict:
 
 
 def main():
+    # Author answers can hold any character; a cp1252 Windows console must not crash on them
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(
         description='Save state for a Kiln Planner project.',
         formatter_class=argparse.RawDescriptionHelpFormatter,

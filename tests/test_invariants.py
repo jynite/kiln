@@ -190,6 +190,12 @@ class PlannerStateInvariants(unittest.TestCase):
             out = load_state.readback(json.loads((Path(d) / ".kiln/state/planning-state.json").read_text("utf-8")))
             self.assertIn("fire.cost_of_use: A memory  (Kiln chose)", out)
             self.assertIn("quest.burden_origin: Found\n", out)
+            # The read-back prints author words; a cp1252 console (PYTHONUTF8=0) must not crash on them
+            env = dict(__import__("os").environ, PYTHONUTF8="0")
+            r = subprocess.run([sys.executable, str(scripts / "load_state.py"), d, "--readback"],
+                               capture_output=True, env=env, timeout=30)
+            self.assertEqual(r.returncode, 0, r.stderr[-300:])
+            self.assertIn("you can\u2019t outrun".encode("utf-8"), r.stdout)
 
 
     def test_documents_keep_non_ascii_answers(self):
