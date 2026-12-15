@@ -24,15 +24,15 @@ Starting from a simple premise, guide users through multi-choice questions to bu
 
 **Always read these references:**
 - `references/kiln-structure.md` (the 36-beat structure)
-- `references/question-sequences.md` (complete question flows)
+- `references/question-sequences.md` (every planning variable and its question)
 - `../../rules/no-ai-tells.md` — AI tells to keep out of everything you write here (stock phrases, staged reveals, scene-ending morals). Read it before writing; the style profile wins where they disagree.
 - `../../AGENTS.md` — read this first if your host is not Claude Code (Codex, Cursor and others): it says what to do in place of `AskUserQuestion`, `Task(...)` reviews, hooks and `/kiln:` commands, and where `${CLAUDE_PLUGIN_ROOT}` points.
 
 ## Workflow
 
 ```
-Phase 1: INTAKE → Accept premise, initialize state, confirm scope
-Phase 2: QUESTIONING → 9 document cycles with multi-choice questions
+Phase 1: INTAKE → Accept premise, ask what the author already knows, confirm shape
+Phase 2: FILLING → About 90 variables, mostly filled by Kiln, one read-back
 Phase 3: COMPILATION → Generate documents, present package
 ```
 
@@ -40,23 +40,21 @@ Phase 3: COMPILATION → Generate documents, present package
 
 ### Accept Premise
 
-Extract from user input:
-- Core concept (1-2 sentences)
-- Protagonist sketch
-- Central conflict hint
+Take the premise in the author's words. Note the protagonist, what they want, and what stands in the way, if the premise says so.
 
-**If premise too vague, use AskUserQuestion:**
+If the premise is too thin to plan from (no person, or no problem), ask one plain question with options built from what they did write, plus **You decide**:
+
 ```json
 {
   "questions": [
     {
-      "header": "Protagonist",
-      "question": "Who is your protagonist?",
+      "header": "Who",
+      "question": "Who is this story about, and what do they want?",
       "options": [
-        {"label": "Reluctant chosen one", "description": "A chosen one who doesn't want the role"},
-        {"label": "Ordinary hero", "description": "An ordinary person thrust into extraordinary circumstances"},
-        {"label": "Fallen power", "description": "A powerful figure who's lost everything"},
-        {"label": "Seeking redemption", "description": "A morally gray character seeking redemption"}
+        {"label": "[a reading of the premise]", "description": "[one line in its terms]"},
+        {"label": "[a second, different reading]", "description": "[one line]"},
+        {"label": "[a third]", "description": "[one line]"},
+        {"label": "You decide", "description": "Kiln picks the strongest reading; you can change it later"}
       ],
       "multiSelect": false
     }
@@ -70,184 +68,116 @@ Extract from user input:
 python scripts/init_project.py "./kiln-project" "Title" "Premise"
 ```
 
-### Confirm Scope
+### Ask What the Author Already Knows
 
-Use AskUserQuestion to confirm scope:
+Before any structure, find out what the author has already seen. Ask these two together (Round 1 in `references/question-sequences.md`), as open questions:
+
+- "Which scene do you already see most clearly? Describe it however it comes."
+- "How do you want it to end? What should the last chapters earn?"
+
+Then taste, by example (Round 2):
+
+- "Name a book (or show, or film) you'd love this to sit next to, and what you love in it."
+- "Name one you'd hate it to resemble, and why."
+
+Save all four in the author's exact words:
+
+```bash
+python scripts/save_state.py "<project_path>" --set clearest_scene "<their words>"
+python scripts/save_state.py "<project_path>" --set wanted_ending "<their words>"
+python scripts/save_state.py "<project_path>" --set loved_book "<their words>"
+python scripts/save_state.py "<project_path>" --set avoid_book "<their words>"
+```
+
+They go into the Kiln Thesis, where the writer and editor read them. Every later guess builds toward the clearest scene and the wanted ending.
+
+### Confirm Shape
+
+Round 3: genre, vibe, length and point of view. Fill genre and vibe yourself when the premise and the two books make them clear, and say what you picked. Ask the rest, two at a time:
+
 ```json
 {
   "questions": [
     {
-      "header": "Novel Length",
-      "question": "What is your target novel length?",
+      "header": "Length",
+      "question": "How long do you see it?",
       "options": [
-        {"label": "Standard", "description": "100-150K words, ~20-25 chapters"},
-        {"label": "Epic", "description": "150-250K words, ~25-35 chapters"},
-        {"label": "Extended/Series", "description": "250K+ words or multi-book series, 35+ chapters"}
+        {"label": "Standard (Recommended)", "description": "100-150K words, about 20-25 chapters"},
+        {"label": "Epic", "description": "150-250K words, about 25-35 chapters"},
+        {"label": "Extended or series", "description": "250K+ words, or several books"},
+        {"label": "You decide", "description": "Kiln picks from the premise and genre"}
       ],
       "multiSelect": false
     },
     {
-      "header": "Complexity",
-      "question": "What is your narrative complexity?",
+      "header": "Narrator",
+      "question": "Whose eyes do we see it through?",
       "options": [
-        {"label": "Single POV", "description": "Single protagonist focus"},
-        {"label": "Dual POV", "description": "Two protagonists sharing the story"},
-        {"label": "Ensemble", "description": "Multiple POVs (3-5 characters)"}
+        {"label": "One person", "description": "We stay with the protagonist"},
+        {"label": "Two people", "description": "Two narrators take turns"},
+        {"label": "A rotating group", "description": "Three to five narrators"},
+        {"label": "You decide", "description": "Kiln picks from the premise"}
       ],
       "multiSelect": false
-    },
-    {
-      "header": "Genre",
-      "question": "What genre is this book?",
-      "options": [
-        {"label": "Fantasy", "description": "Epic, cozy, dark, romantasy, cultivation"},
-        {"label": "Thriller / mystery", "description": "Crime, suspense, horror"},
-        {"label": "Romance", "description": "The relationship is the main plot"},
-        {"label": "Sci-fi", "description": "Space, near-future, dystopia"}
-      ],
-      "multiSelect": false
-    },
-    {
-      "header": "Vibe",
-      "question": "What should reading it feel like?",
-      "options": [
-        {"label": "Dark and heavy", "description": "Grim stakes, real losses, hope has to be earned"},
-        {"label": "Fun and fast", "description": "Banter, momentum, big set pieces"},
-        {"label": "Cozy and warm", "description": "Low cruelty, found family, comfort"},
-        {"label": "Tense and eerie", "description": "Dread, secrets, things just off"}
-      ],
-      "multiSelect": true
     }
   ]
 }
 ```
 
-Push past the options. If the author picks "Other" or answers loosely ("like Mistborn but meaner", "2am vibes"), keep their exact words: they describe the book better than any label. Ask one follow-up if the vibe is unclear: "Name a book, show or song that feels like this."
-
-Save genre and vibe right away. They steer drafting, reviews and the AI-tell rules for the whole project:
+If genre or vibe is unclear, ask them the same way (genre may take two answers for a blend). If the author picks "Other" or answers loosely ("like Mistborn but meaner", "2am vibes"), keep their exact words: they describe the book better than any label.
 
 ```bash
 python scripts/save_state.py "<project_path>" --set genre "<genre, in the author's words>"
 python scripts/save_state.py "<project_path>" --set vibe "<vibe, in the author's words>"
+python scripts/save_state.py "<project_path>" --scope <standard|epic|extended> <single|dual|ensemble>
 ```
 
-## Phase 2: Document Generation
+## Phase 2: Filling the Plan
+
+The plan is about 90 named variables, listed in `references/question-sequences.md` with the plain question, what to fill it from, and whether to ask. None is skipped. Most are filled by Kiln; the author is asked only where it matters.
+
+### Two modes
+
+- **Infer (default).** Go through the variables in order. For each, make the best guess you can from the premise, the four opening answers and every earlier variable, and save it `--by kiln`. Ask the author only when the variable is marked **ask**, or when you can't make a guess that would hold up in a scene.
+- **Full Q&A.** Ask every variable. Switch whenever the author says so ("ask me everything", "I want to answer these myself"), and save `--set question_mode full` so a resumed session keeps it. They can switch back the same way (`--set question_mode infer`).
+
+Tell the author which mode they're in at the start, and that they can switch at any time.
 
 ### Questioning Rules
 
-1. **ALWAYS use AskUserQuestion tool** for all questions (provides interactive UI)
-2. **Max 4 options per question** (tool limit) + "Other" is automatic
-3. **Max 4 questions per AskUserQuestion call**
-4. **Reference previous answers** to build coherence
-5. **Save state IMMEDIATELY after EACH answer** (see Answer Persistence below)
-6. **Verify before moving to next document**
+1. **Use AskUserQuestion** for every question.
+2. **At most 4 questions per round, usually 2.** Concrete questions before abstract ones; theme comes last.
+3. **Plain words.** Use the protagonist's name, not "the protagonist". Never show Kiln's labels (Burden, Fire, Bonds, Shadow, Firing Point, Mercy) in a question. "What is she afraid of using?", not "What is the Fire?".
+4. **Options come from this book.** Write three options from the premise and earlier answers, one short line each, pointing in different directions (the "Options differ in" column). No stock trope lists.
+5. **"You decide" on every question,** as the fourth option. Kiln picks, and the answer is saved `--by kiln`.
+6. **Keep the author's words.** When they type their own answer, save it word for word with `--words`. The documents show their words, not the option label.
+7. **"Not sure yet" is fine.** Leave it and come back after the read-back, or fill it `--by kiln` if a later step needs it.
+8. **Save each answer the moment it's set,** by the author or by Kiln.
 
-### Answer Persistence Workflow
+Example round:
 
-**CRITICAL: Save every answer immediately after receiving it with FULL CONTEXT.** This ensures progress is preserved if the session fails and answers can be understood later.
-
-#### Save Command Format
-
-Each answer is saved with the question text, selected answer, and description:
-
-```bash
-python scripts/save_state.py "<project_path>" --answer "<document>" "<state_key>" "<question_text>" "<answer>" "<description>"
-```
-
-**Parameters:**
-1. `document` - The document key (e.g., "doc1_kiln_thesis")
-2. `state_key` - The field name (e.g., "burden_type")
-3. `question_text` - The full question that was asked
-4. `answer` - The selected option label
-5. `description` - The description of the selected option
-
-#### Step-by-Step Workflow
-
-1. **Ask the question using AskUserQuestion:**
-   ```json
-   {
-     "questions": [{
-       "header": "Burden",
-       "question": "What form does the external burden take in your story?",
-       "options": [
-         {"label": "Physical object", "description": "An artifact that must be destroyed or protected"},
-         {"label": "Person to save", "description": "Someone who must be rescued or kept alive"}
-       ],
-       "multiSelect": false
-     }]
-   }
-   ```
-
-2. **User selects:** "Physical object"
-
-3. **IMMEDIATELY save with full context:**
-   ```bash
-   python scripts/save_state.py "./kiln-project" --answer "doc1_kiln_thesis" "burden_type" "What form does the external burden take in your story?" "Physical object" "An artifact that must be destroyed or protected"
-   ```
-
-4. **Verify save succeeded** (output shows question and answer)
-
-5. **Ask next question**
-
-#### What Gets Saved
-
-Each answer is stored as:
-```json
-{
-  "question": "What form does the external burden take in your story?",
-  "answer": "Physical object",
-  "description": "An artifact that must be destroyed or protected"
-}
-```
-
-This provides full context when resuming or reviewing progress.
-
-#### Example Save Commands
-
-**Document 1 (Kiln Thesis):**
-```bash
-python scripts/save_state.py "./project" --answer "doc1_kiln_thesis" "burden_type" "What form does the burden take?" "Physical object" "An artifact to destroy or protect"
-python scripts/save_state.py "./project" --answer "doc1_kiln_thesis" "fire_type" "What is the Fire's nature?" "Magical ability" "A power that corrupts with use"
-```
-
-**Nested Documents (Firing Points, Mercies):**
-```bash
-python scripts/save_state.py "./project" --answer "doc5_firing_points.fp0_spark" "quest_crisis" "What Quest crisis emerges?" "Artifact stolen" "Enemy takes the burden"
-python scripts/save_state.py "./project" --answer "doc8_mercy_ledger.mercy_1" "recipient" "Who receives mercy?" "Enemy soldier" "A combatant who surrendered"
-```
-
-#### On Document Completion
-
-After the verification question is confirmed:
-```bash
-python scripts/save_state.py "./kiln-project" --complete <doc_num>
-```
-
-This marks the document complete and advances progress to the next document.
-
-#### Error Handling
-
-If a save fails:
-1. Retry once
-2. If still failing, inform the user but continue (answer is in context)
-3. User can manually recover using `/kiln-resume`
-
-### Question Format
-
-**CRITICAL: Use the AskUserQuestion tool, NOT plain text options.**
-
-Example AskUserQuestion call:
 ```json
 {
   "questions": [
     {
-      "header": "Burden",
-      "question": "What form does the external burden take in your story?",
+      "header": "Her power",
+      "question": "What is Mara afraid of using?",
       "options": [
-        {"label": "Physical object", "description": "An artifact that must be destroyed or protected"},
-        {"label": "Person to save", "description": "Someone who must be rescued or kept alive"},
-        {"label": "Knowledge/truth", "description": "Information that must be revealed or protected"},
-        {"label": "Mission/quest", "description": "A task that must be completed"}
+        {"label": "The memory-blade", "description": "Every cut steals a memory, and some of them are hers"},
+        {"label": "Her mother's name", "description": "Saying it opens the cult's doors, and the cult hears"},
+        {"label": "What the forge taught her", "description": "She can unmake anything she understands, people included"},
+        {"label": "You decide", "description": "Kiln picks the one that fits your ending best"}
+      ],
+      "multiSelect": false
+    },
+    {
+      "header": "Can't lose",
+      "question": "Who is the one person Mara can't lose?",
+      "options": [
+        {"label": "Teo, her brother", "description": "The last person who remembers their village with her"},
+        {"label": "Old Ines", "description": "The smith who took her in and lied to her for years"},
+        {"label": "Kell", "description": "The cult hunter sent to bring her in"},
+        {"label": "You decide", "description": "Kiln picks from what you've told it"}
       ],
       "multiSelect": false
     }
@@ -255,105 +185,64 @@ Example AskUserQuestion call:
 }
 ```
 
-**Header examples** (max 12 chars): "Burden", "Fire Type", "Bond", "Antagonist", "Theme", "Sacrifice"
+### Saving
 
-**For verification questions**, use multiSelect: true to allow checking multiple items.
+```bash
+# The author picked an option
+python scripts/save_state.py "<project_path>" --answer "<document>" "<state_key>" "<question_text>" "<answer>" "<description>"
 
-### Document Sequence
+# Kiln filled it in, or the author said "you decide"
+python scripts/save_state.py "<project_path>" --answer "<document>" "<state_key>" "<question_text>" "<answer>" "<description>" --by kiln
 
-See `references/question-sequences.md` for complete question banks.
+# The author typed their own answer
+python scripts/save_state.py "<project_path>" --answer "<document>" "<state_key>" "<question_text>" "Other" "In the author's words" --words "<their exact words>"
+```
 
-**Document 1: Kiln Thesis (10 questions)**
-- The Burden (external mission)
-- The Fire (internal power/curse)
-- Core Bonds Bond
-- Shadow Connection
-- Forging Question
-- Antagonist's Truth
-- The Surrender
-- Theme
-- Blade's Purpose
-- Verification
+`references/question-key-mapping.md` gives the document and key for every variable. Each answer is stored as:
 
-**Document 2: Quest Strand Map (7 questions)**
-- Burden's Origin
-- Why This Protagonist
-- Antagonist's Stake
-- Quest Escalation
-- Impossible Requirement
-- Resolution Method
-- Verification
+```json
+{
+  "question": "What is Mara afraid of using?",
+  "answer": "The memory-blade",
+  "description": "Every cut steals a memory, and some of them are hers",
+  "set_by": "author"
+}
+```
 
-**Document 3: Fire Strand Map (7 questions)**
-- Fire Manifestation
-- The Danger
-- Cost of Use
-- Mastery Path
-- Hardening Phase
-- Mastery Moment
-- Verification
+If a save fails, retry once. If it still fails, tell the author and carry on (the answer is in context); `/kiln-resume` can recover it.
 
-**Document 4: Bonds Strand Map (7 questions)**
-- Faithful Companion
-- The Sacrifice
-- Betrayal Source
-- Expansion
-- Bond That Saves
-- Bonds Fate
-- Verification
+### Reopening a Variable
 
-**Document 5: Firing Point Blueprints (5 × 4 questions)**
-For each Firing Point (Spark, First, Second, Third, Climax):
-- Quest Crisis
-- Fire Crisis  
-- Bonds Crisis
-- What is Sacrificed
+The author can reopen any variable at any time by naming it ("change the cost of her power", "reopen quest.burden_origin"). Ask that one question, save the new answer (it replaces the old one), and check whether answers that were filled from it still hold. Re-fill the ones Kiln set; ask before changing any the author set.
 
-**Document 6: Shadow Profile (9 questions)**
-- Origin Parallel
-- The Divergence
-- Antagonist's Want
-- Compelling Offer
-- Why Tempting
-- Hidden Cost
-- Defeat Method
-- Antagonist's End
-- Verification
+### The Read-Back
 
-**Document 7: Cast Bible (12 questions)**
-- Protagonist Profile
-- Faithful Companion details
-- Core Bond Character details
-- Mentor/Catalyst
-- Sacrifice Character
-- Additional cast
-- Verification
+No per-document check questions. When every variable has an answer or has been left open on purpose, run:
 
-**Document 8: Mercy Ledger (4 × 4 questions)**
-For each of 4 mercies:
-- Recipient
-- Merciful Act
-- Immediate Cost
-- Later Payoff
+```bash
+python scripts/load_state.py "<project_path>" --readback
+```
 
-**Document 9: World Bible (9 questions)**
-- World's Wound
-- Power System Source
-- Power Limitations
-- Previous Wielders
-- Key Locations
-- World-Protagonist Mirror
-- Magic Rules
-- Timeline Framework
-- Verification
+Show the result to the author in one pass, grouped by document, in plain words. Mark every answer Kiln chose. Ask one question:
 
----
+```json
+{
+  "questions": [
+    {
+      "header": "Read-back",
+      "question": "This is the whole plan as Kiln sees it. Approve it, or change some of it?",
+      "options": [
+        {"label": "Approve all (Recommended)", "description": "Lock it in and write the planning documents"},
+        {"label": "Change some", "description": "Name the ones to change; Kiln reopens only those"},
+        {"label": "Ask me the rest", "description": "Switch to full Q&A for the answers Kiln chose"}
+      ],
+      "multiSelect": false
+    }
+  ]
+}
+```
 
-### Phase 2 Complete
-
-After completing Document 9 verification, Phase 2 is complete. All foundational planning documents have been created.
-
-**Proceed to Phase 3** to compile the documents into the final planning structure by running compile_documents.py.
+After approval, mark the nine documents complete (`--complete 1` through `--complete 9`) and go on to Phase 3.
 
 ---
 
@@ -406,10 +295,10 @@ After presenting the document links, use AskUserQuestion for next steps:
   "questions": [
     {
       "header": "Next Steps",
-      "question": "What would you like to do next?",
+      "question": "The plan is written. Outline the chapters next?",
       "options": [
-        {"label": "Review documents", "description": "Review and adjust any planning document"},
-        {"label": "Begin outline", "description": "Start creating chapter outlines from your plan"},
+        {"label": "Begin outline (Recommended)", "description": "Turn the plan into chapter outlines"},
+        {"label": "Review documents", "description": "Read and adjust any planning document first"},
         {"label": "Start drafting", "description": "Jump straight into writing prose"}
       ],
       "multiSelect": false

@@ -132,6 +132,60 @@ def display_state(state: dict) -> None:
     print("=" * 60)
 
 
+# Short names for the variables in references/question-sequences.md (quest.burden_origin, ...)
+DOC_ALIASES = {
+    "doc1_kiln_thesis": "thesis",
+    "doc2_quest_strand": "quest",
+    "doc3_fire_strand": "fire",
+    "doc4_bonds_strand": "bonds",
+    "doc5_firing_points": "turns",
+    "doc6_shadow": "shadow",
+    "doc7_cast_bible": "cast",
+    "doc8_mercy_ledger": "mercy",
+    "doc9_world_bible": "world",
+}
+
+
+def iter_answers(answers: dict):
+    """Yield (variable, answer_obj) for every saved answer, old string answers included."""
+    def walk(prefix, node):
+        if isinstance(node, str) or (isinstance(node, dict) and "answer" in node):
+            yield prefix, node
+        elif isinstance(node, dict):
+            for key, value in node.items():
+                yield from walk(f"{prefix}.{key}", value)
+        elif isinstance(node, list):  # added characters: [{"name": ..., key: answer}]
+            for char in node:
+                name = char.get("name", "character") if isinstance(char, dict) else "character"
+                for key, value in (char.items() if isinstance(char, dict) else []):
+                    if key != "name":
+                        yield from walk(f"{prefix}.{name}.{key}", value)
+
+    for doc, alias in DOC_ALIASES.items():
+        yield from walk(alias, answers.get(doc, {}))
+
+
+def readback(state: dict) -> str:
+    """One read-back of everything Kiln believes, author's words first, Kiln's choices marked."""
+    lines = []
+    project = state["project"]
+    for field in ("genre", "vibe", "clearest_scene", "wanted_ending", "loved_book", "avoid_book"):
+        if project.get(field):
+            lines.append(f"project.{field}: {project[field]}")
+    kiln_count = 0
+    for variable, obj in iter_answers(state["answers"]):
+        if isinstance(obj, str):
+            lines.append(f"{variable}: {obj}")
+            continue
+        text = obj.get("author_words") or obj.get("answer", "")
+        if obj.get("set_by") == "kiln":
+            kiln_count += 1
+            text += "  (Kiln chose)"
+        lines.append(f"{variable}: {text}")
+    lines.append(f"\n{kiln_count} answers were chosen by Kiln.")
+    return "\n".join(lines)
+
+
 def get_resume_info(state: dict) -> dict:
     """Get information needed to resume the session."""
     progress = state["progress"]
@@ -147,13 +201,16 @@ def get_resume_info(state: dict) -> dict:
 
 def main():
     if len(sys.argv) < 2:
-        print("Usage: python load_state.py <project_path>")
+        print("Usage: python load_state.py <project_path> [--readback]")
         sys.exit(1)
     
     project_path = sys.argv[1]
     
     try:
         state = load_state(project_path)
+        if "--readback" in sys.argv[2:]:
+            print(readback(state))
+            return
         display_state(state)
         
         # Output resume info

@@ -58,7 +58,8 @@ def get_answer(answers: dict, key: str, default: str = '') -> str:
     if value is None:
         return default
     if isinstance(value, dict):
-        return value.get('answer', default)
+        # The author's exact words win over the option label they picked
+        return value.get('author_words') or value.get('answer', default)
     return value
 
 
@@ -73,8 +74,12 @@ def generate_kiln_thesis(state: dict, output_dir: str) -> str:
 
 **Genre:** {project.get('genre') or '[genre]'}
 **Vibe:** {project.get('vibe') or '[what reading it should feel like]'}
+**A book they love:** {project.get('loved_book') or '[not given]'}
+**A book it must not resemble:** {project.get('avoid_book') or '[not given]'}
+**The scene they see most clearly:** {project.get('clearest_scene') or '[not given]'}
+**The ending they want to earn:** {project.get('wanted_ending') or '[not given]'}
 
-Drafting, reviews and the AI-tell rules read these. A cozy book and a grim one break different rules on purpose.
+Drafting, editing, reviews and the AI-tell rules read these, in the author's words. A cozy book and a grim one break different rules on purpose.
 
 ---
 

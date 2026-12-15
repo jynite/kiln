@@ -28,12 +28,11 @@ Use the AskUserQuestion tool with this format:
   "questions": [
     {
       "header": "Continue",
-      "question": "How would you like to proceed?",
+      "question": "Pick up planning where you left off?",
       "options": [
-        {"label": "Continue planning", "description": "Resume from current position"},
+        {"label": "Continue planning (Recommended)", "description": "Resume from the first unanswered variable"},
         {"label": "Review premise", "description": "Check the premise before continuing"},
-        {"label": "Start fresh", "description": "Begin planning with a new premise"},
-        {"label": "Something else", "description": "Do something different"}
+        {"label": "Start fresh", "description": "Begin planning with a new premise"}
       ],
       "multiSelect": false
     }
@@ -84,10 +83,9 @@ ls <project_path>/planning/kiln-thesis.md
 
 ### Planning Phase
 Use AskUserQuestion with these options:
-- Continue planning (resume from current document/question)
+- Continue planning (resume from the first unanswered variable)
 - Review premise (check premise before continuing)
 - Start fresh (begin with new premise)
-- Something else
 
 #### Resuming Planning with Saved Answers
 
@@ -104,42 +102,31 @@ cat <project_path>/state.json
 ```
 
 **Step 2: Display Progress**
-Show the user what has been answered:
+Run the read-back and show what Kiln already holds, in plain words:
+```bash
+python <kiln>/skills/kiln-planner/scripts/load_state.py <project_path> --readback
 ```
-Resuming your planning session...
+Show the author's four opening answers first (the clearest scene, the ending, the two books), then the variables, with Kiln's choices marked. Say which mode they're in (`project.question_mode`: infer by default, or full).
 
-**Progress:** Document [X] of 9, Question [Y]
-**Questions Answered:** [N] of ~75
+**Step 3: Build on What's There**
+Fill and ask the remaining variables from everything saved, using the author's own words where they gave them ("You said the ending should feel like a door closing quietly...").
 
-**Previously saved answers:**
-- Burden: [saved value]
-- Fire: [saved value]
-- Core Bond: [saved value]
-...
-```
-
-**Step 3: Reference Previous Answers**
-When continuing questions, reference the saved answers to maintain coherence:
-- "Based on your previous answer that the burden is [saved value]..."
-- "Building on the fire type you chose ([saved value])..."
-
-**Step 4: Resume at Correct Position**
-Use the `progress.current_document` and `progress.current_question` to start from exactly where the user left off.
+**Step 4: Resume at the First Gap**
+Pick up at the first variable in `references/question-sequences.md` with no answer. If every variable has one, go straight to the read-back question.
 
 **Example Resume Message:**
 ```
-Resuming planning session for "[Project Title]"
+Resuming "[Project Title]". You're in infer mode: I fill most of it and ask where it matters.
 
-Progress: Document 3 (Fire Strand) - Question 4 of 7
-Total answered: 23 of ~75 questions
+What you told me:
+- The scene you see most clearly: [their words]
+- The ending you want: [their words]
+- Love: [their words]. Avoid: [their words].
 
-Your story so far:
-- Burden: Physical object of power (an ancient artifact)
-- Fire: Magical ability that corrupts with use
-- Core Bond: Sworn friendship (battle-brother)
-- [...]
+Filled so far: 41 of 91 (12 by you, 29 by Kiln, marked below).
+[read-back]
 
-Continuing with Fire Strand questions...
+Next: what Mara is afraid of using, and who she can't lose.
 ```
 
 This ensures users see their work was saved and can pick up exactly where they stopped.
@@ -149,21 +136,18 @@ Use AskUserQuestion with these options:
 - Continue outlining (resume from current chapter)
 - Review previous (check previous chapter first)
 - See full status (view outline progress)
-- Something else
 
 ### Writing Phase
 Use AskUserQuestion with these options:
 - Continue writing (resume from current scene)
 - Review previous (check previous scene first)
 - See full status (view writing progress)
-- Something else
 
 ### Editing Phase
 Use AskUserQuestion with these options:
 - Continue editing (resume from current chapter)
 - Review changes (see what has been edited)
 - See full status (view editing progress)
-- Something else
 
 ## Prerequisites
 
