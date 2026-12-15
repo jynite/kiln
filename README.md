@@ -4,8 +4,6 @@ Kiln takes a novel from a one-line premise to a finished first draft. It plans t
 
 ## Install
 
-Agent installs need Python 3.8 or newer on your PATH. Chat assistants need nothing.
-
 | You use | Install | What you get | Checked on |
 |---|---|---|---|
 | Claude Code | `claude plugin marketplace add jynite/kiln`<br>`claude plugin install kiln@kiln` | Everything: commands, skills, review agents, hooks | Claude Code 2.1.334 |
@@ -20,15 +18,11 @@ Agent installs need Python 3.8 or newer on your PATH. Chat assistants need nothi
 
 **Other agents.** Open your novel's folder and tell the agent: "Read `<path to kiln>/AGENTS.md` and follow it." That file maps each request to its playbook and covers what your tool lacks, such as running the save hooks by hand.
 
-**Chat assistants.** There are no scripts, so the assistant prints each finished document and you save it.
-
 ## Quick start
 
 ```
 /kiln:kiln-plan A young blacksmith discovers she can forge weapons that steal memories. When a memory-hunting cult burns her village, she has to master the gift to save the last people who remember the old ways.
 ```
-
-Outside Claude Code, say the same thing in words: "plan a novel: a young blacksmith…".
 
 ## How it works
 
@@ -110,6 +104,6 @@ your-novel/
 | Review agents time out | Split very long chapters into smaller scenes |
 | Planning seems stuck | `/kiln:kiln-status`, then `/kiln:kiln-resume` |
 
-## Contributing
+## License
 
-Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [GPL-3.0](LICENSE).
+[GPL-3.0](LICENSE). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
