@@ -26,6 +26,7 @@ Starting from a simple premise, guide users through multi-choice questions to bu
 - `references/kiln-structure.md` (the 36-beat structure)
 - `references/question-sequences.md` (complete question flows)
 - `../../rules/no-ai-tells.md` — AI tells to keep out of everything you write here (stock phrases, staged reveals, scene-ending morals). Read it before writing; the style profile wins where they disagree.
+- `../../AGENTS.md` — read this first if your host is not Claude Code (Codex, Cursor and others): it says what to do in place of `AskUserQuestion`, `Task(...)` reviews, hooks and `/kiln:` commands, and where `${CLAUDE_PLUGIN_ROOT}` points.
 
 ## Workflow
 

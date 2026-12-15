@@ -16,7 +16,7 @@ import sys
 from typing import Optional
 
 from draft_utils import is_draft_file, setup_logging
-from cross_platform import find_kiln_project
+from cross_platform import find_kiln_project, hook_edits
 from pathlib import Path
 
 # Ensure Python 3.8+
@@ -138,27 +138,12 @@ def main():
         # Invalid input - allow write to proceed silently
         sys.exit(0)
 
-    tool_name = input_data.get('tool_name', '')
-    tool_input = input_data.get('tool_input', {})
-
-    # Only check Write and Edit operations
-    if tool_name not in ('Write', 'Edit'):
+    # Write/Edit (Claude Code) or apply_patch (Codex): check the first draft file touched.
+    # shortcut: a patch touching several chapters is only checked for the first one.
+    drafts = [(p, t) for p, t in hook_edits(input_data) if is_draft_file(p)]
+    if not drafts:
         sys.exit(0)
-
-    file_path = tool_input.get('file_path', '')
-
-    # Get content based on tool type:
-    # - Edit tool: uses 'new_string' for the replacement text
-    # - Write tool: uses 'content' for the full file content
-    if tool_name == 'Edit':
-        content = tool_input.get('new_string', '')
-    else:
-        content = tool_input.get('content', '')
-
-    # Only check draft/chapter files
-    if not is_draft_file(file_path):
-        logger.debug(f'Skipping non-draft file: {file_path}')
-        sys.exit(0)
+    file_path, content = drafts[0]
 
     # Skip empty content
     if not content or len(content.strip()) < 100:

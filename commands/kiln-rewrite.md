@@ -1,6 +1,6 @@
 ---
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
-argument-hint: [chapter] | [chapter.scene] | [chapter "passage description"]
+argument-hint: '[chapter] | [chapter.scene] | [chapter "passage description"]'
 description: Surgically rewrite a single scene or passage with a chosen intent (tighten, intensify, slow down, fix voice, raise stakes, sharpen sensory) while preserving voice and continuity.
 ---
 

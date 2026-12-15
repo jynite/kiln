@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kiln Editor"
+  short_description: "Edit a Kiln draft: developmental, line, copy, polish"
+  default_prompt: "Use $kiln-editor to edit my manuscript."

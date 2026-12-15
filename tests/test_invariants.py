@@ -50,10 +50,30 @@ class ManifestInvariants(unittest.TestCase):
         self.assertEqual(sorted(market["agents"]), on_disk)
 
     def test_version_matches_everywhere(self):
-        plugin, market = manifests()
+        import bump_version  # its MANIFESTS list is the one release bumps use
         version = (ROOT / "VERSION").read_text("utf-8").strip()
         changelog = re.search(r"^## \[([^\]]+)\]", (ROOT / "CHANGELOG.md").read_text("utf-8"), re.M).group(1)
-        self.assertEqual({version, plugin["version"], market["version"], changelog}, {version})
+        found = {"CHANGELOG.md": changelog}
+        for rel in bump_version.MANIFESTS:
+            data = json.loads((ROOT / rel).read_text("utf-8"))
+            for entry in data.get("plugins", [data]):
+                found[rel] = entry["version"]
+        self.assertEqual(len(found), 1 + len(bump_version.MANIFESTS), "a manifest is missing")
+        self.assertEqual({k: v for k, v in found.items() if v != version}, {})
+
+    def test_hosts_share_name_and_skills(self):
+        claude, _ = manifests()
+        codex = json.loads((ROOT / ".codex-plugin/plugin.json").read_text("utf-8"))
+        market = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text("utf-8"))
+        self.assertEqual({claude["name"], codex["name"], market["plugins"][0]["name"]}, {"kiln"})
+        self.assertTrue((ROOT / codex["skills"] / "kiln-writer" / "SKILL.md").is_file())
+        for skill in (ROOT / "skills").iterdir():  # Codex shows each skill with its own UI card
+            self.assertTrue((skill / "agents" / "openai.yaml").is_file(), skill.name)
+
+    def test_chat_bundle_is_current(self):
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/build_prompt_bundle.py"), "--check"],
+                           capture_output=True, text=True, timeout=30)
+        self.assertEqual(r.returncode, 0, r.stdout)
 
     def test_every_hook_script_exists(self):
         hooks = json.loads((ROOT / "hooks/hooks.json").read_text("utf-8"))["hooks"]
@@ -267,8 +287,15 @@ class ScannerInvariants(unittest.TestCase):
     def test_every_skill_links_the_rule(self):
         for skill in (ROOT / "skills").iterdir():
             text = (skill / "SKILL.md").read_text("utf-8")
-            self.assertIn("../../rules/no-ai-tells.md", text, skill.name)
-            self.assertTrue((skill / "../../rules/no-ai-tells.md").resolve().is_file())
+            for rel in ("../../rules/no-ai-tells.md", "../../AGENTS.md"):  # AGENTS.md: other hosts' map
+                self.assertIn(rel, text, skill.name)
+                self.assertTrue((skill / rel).resolve().is_file(), rel)
+
+    def test_command_argument_hints_are_valid_yaml_strings(self):
+        # Unquoted "[x] | y" is not valid YAML; Codex then skips the command when it migrates it.
+        for p in sorted((ROOT / "commands").glob("*.md")):
+            hint = re.search(r"^argument-hint:(.*)$", p.read_text("utf-8"), re.M).group(1).strip()
+            self.assertTrue(hint == "" or hint[0] in "'\"", p.name)
 
     def test_dialogue_is_not_judged_as_narration(self):
         found = scan_ai_tells.scan('"It was a testament, a tapestry, a pivotal day," she said.')
@@ -278,6 +305,47 @@ class ScannerInvariants(unittest.TestCase):
         for p in sorted((ROOT / "Example Project/draft/chapters").glob("*.md")):
             text = p.read_text("utf-8")
             self.assertFalse(scan_ai_tells.should_report(scan_ai_tells.scan(text), len(text.split())), p.name)
+
+    def test_codex_patch_reaches_every_edit_hook(self):
+        # Codex fires Write|Edit hooks for apply_patch, with the patch in tool_input.command
+        # and paths relative to cwd. Every edit hook must find the file from that payload.
+        from cross_platform import hook_edits
+        patch = "*** Begin Patch\n*** Add File: draft/chapter-01.md\n+" + self.BAD.replace("\n", "\n+") + "\n*** End Patch"
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / ".kiln").mkdir()
+            f = Path(d) / "draft" / "chapter-01.md"
+            f.parent.mkdir()
+            f.write_text(self.BAD, "utf-8")
+            payload = {"tool_name": "apply_patch", "cwd": d, "tool_input": {"command": patch}}
+            self.assertEqual([Path(p) for p, _ in hook_edits(payload)], [f])
+            r = subprocess.run([sys.executable, str(ROOT / "scripts/scan_ai_tells.py")],
+                               input=json.dumps(payload), capture_output=True, text=True, timeout=30)
+        self.assertIn("not X, but Y", json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"])
+        hooks = (ROOT / "hooks/hooks.json").read_text("utf-8")
+        for script in ("validate_before_write", "backup_on_change", "extract_invented_markers", "scan_ai_tells"):
+            self.assertIn(script, hooks)
+            self.assertIn("hook_edits(", (ROOT / "scripts" / f"{script}.py").read_text("utf-8"), script)
+
+    def test_codex_patch_backs_up_every_file_and_records_markers(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / ".kiln").mkdir()
+            (d / "notes.md").write_text("y", "utf-8")
+            ch = d / "draft" / "chapter-01.md"
+            ch.parent.mkdir()
+            ch.write_text("She crossed the bridge. [INVENTED: the bridge toll]", "utf-8")
+            (d / "story-bible.json").write_text("{}", "utf-8")
+            patch = ("*** Begin Patch\n*** Update File: notes.md\n@@\n-x\n+y\n"
+                     "*** Add File: draft/chapter-01.md\n+She crossed the bridge.\n*** End Patch")
+            payload = json.dumps({"tool_name": "apply_patch", "cwd": str(d), "tool_input": {"command": patch}})
+            env = dict(__import__("os").environ, CLAUDE_PLUGIN_ROOT=str(ROOT))
+            for script in ("backup_on_change", "extract_invented_markers"):
+                r = subprocess.run([sys.executable, str(ROOT / "scripts" / f"{script}.py")], input=payload,
+                                   capture_output=True, text=True, timeout=60, cwd=str(d), env=env)
+                self.assertEqual(r.returncode, 0, r.stderr)
+            backed_up = sorted(p.name.split("-")[-1] for p in (d / ".kiln/backups/incremental").iterdir())
+            self.assertEqual(len(backed_up), 2, "a patch must back up every file it touched")
+            self.assertIn("the bridge toll", (d / "story-bible.json").read_text("utf-8"))
 
     def test_garbage_input_never_blocks(self):
         r = subprocess.run([sys.executable, str(ROOT / "scripts/scan_ai_tells.py")],

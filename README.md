@@ -1,6 +1,6 @@
-# Kiln: a Claude Code plugin for writing novels
+# Kiln: a novel-writing plugin for Claude Code, Codex and other AI agents
 
-Kiln is a Claude Code plugin that takes a novel from a one-line premise to a finished first draft. It plans the story with you, outlines it chapter by chapter, drafts the prose scene by scene in your voice, then edits it.
+Kiln is a plugin for Claude Code, Codex and other AI agents that takes a novel from a one-line premise to a finished first draft. It plans the story with you, outlines it chapter by chapter, drafts the prose scene by scene in your voice, then edits it.
 
 It's built on the Kiln Structure, a 36-beat story framework with three strands that run through the whole book: the Quest (what the hero has to do), the Fire (what's changing inside them) and the Bonds (the people they could lose).
 
@@ -29,6 +29,21 @@ In Claude Code:
 ```
 
 Restart Claude Code after installing. You need Python 3.8 or newer on your PATH, because the hooks and helper scripts are Python.
+
+In Codex:
+
+```
+codex plugin marketplace add jynite/kiln
+codex plugin add kiln@kiln
+```
+
+With Codex CLI 0.173, an install picks up the four skills and five of the nine commands (plan, outline, write, edit, status). Check, resume, rewrite and restore are reached through [AGENTS.md](AGENTS.md), which every skill links, so start with one of the skills ("plan my novel", "write the next scene"). Kiln's save hooks are written to handle Codex's edits too; allow them when Codex asks you to trust the plugin's hooks.
+
+In Cursor, OpenCode, Gemini CLI, GitHub Copilot, Aider or any other agent that can read files and run Python, clone this repo and point the agent at [AGENTS.md](AGENTS.md). It maps each request to the right playbook and says what to do where your tool lacks a Claude Code feature.
+
+In ChatGPT, Claude.ai, Gemini or another chat-only assistant, give it [chat/kiln-prompt.md](chat/kiln-prompt.md) as the system prompt or first message. Chat has no scripts, so you save the documents it writes.
+
+What has been tried: Claude Code, and installing in Codex CLI 0.173 from a local copy. A live Codex writing session, the Cursor manifest and the other tools have not been tried yet.
 
 ## Quick start
 

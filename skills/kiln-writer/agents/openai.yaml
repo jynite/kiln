@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kiln Writer"
+  short_description: "Draft a planned novel scene by scene in your voice"
+  default_prompt: "Use $kiln-writer to draft the next scene."

@@ -20,6 +20,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cross_platform import hook_edits
+
 if sys.version_info < (3, 8):
     print("Error: Python 3.8+ required", file=sys.stderr)
     sys.exit(1)
@@ -142,12 +145,11 @@ def main():
         data = json.loads(sys.stdin.read())
     except json.JSONDecodeError:
         return
-    if data.get("tool_name") not in ("Write", "Edit"):
+    # Write/Edit (Claude Code) or apply_patch (Codex): first prose file touched
+    path = next((Path(p) for p, _ in hook_edits(data) if in_kiln_prose_dir(Path(p))), None)
+    if path is None or not path.is_file():
         return
-    path = Path(data.get("tool_input", {}).get("file_path", ""))
     folder = in_kiln_prose_dir(path)
-    if not folder or not path.is_file():
-        return
 
     text = path.read_text(encoding="utf-8", errors="replace")
     found = scan(text, chapter=folder in ("draft", "manuscript"))

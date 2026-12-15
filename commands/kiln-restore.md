@@ -1,9 +1,11 @@
 ---
 allowed-tools: Read, Write, Glob, Bash
-argument-hint: [timestamp] | "latest"
+argument-hint: '[timestamp] | "latest"'
 description: Restore your project from a backup. Lists available backups and allows selective restoration.
 model: claude-haiku-4-5-20251001
 ---
+
+> `${CLAUDE_PLUGIN_ROOT}` is the Kiln plugin folder, the one holding `AGENTS.md`. If your host leaves it unset, put that folder's path in its place.
 
 # /kiln-restore
 

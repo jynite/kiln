@@ -1,6 +1,6 @@
 ---
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash
-argument-hint: [book number] | "continue"
+argument-hint: '[book number] | "continue"'
 description: Create chapter-by-chapter outlines from Kiln planning documents. Requires completed planning phase.
 ---
 

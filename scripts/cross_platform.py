@@ -156,6 +156,44 @@ def get_plugin_root() -> Optional[Path]:
     return None
 
 
+def hook_edits(data: Dict[str, Any]) -> List[Tuple[str, str]]:
+    """
+    Return (file path, new text) for each file a hook's tool call wrote.
+
+    Claude Code sends Write/Edit with tool_input.file_path. Codex sends
+    apply_patch with the whole patch in tool_input.command; its paths are
+    relative to the hook's cwd and its new text is the lines starting with "+".
+    """
+    tool = data.get("tool_name", "")
+    tool_input = data.get("tool_input") or {}
+    if not isinstance(tool_input, dict):
+        return []
+    if tool in ("Write", "Edit"):
+        path = tool_input.get("file_path") or ""
+        text = tool_input.get("new_string" if tool == "Edit" else "content") or ""
+        return [(path, text)] if path else []
+    if tool != "apply_patch":
+        return []
+
+    cwd = Path(data.get("cwd") or ".")
+    edits: List[Tuple[str, str]] = []
+    path, added = None, []
+    for line in str(tool_input.get("command", "")).splitlines():
+        if line.startswith(("*** Add File: ", "*** Update File: ", "*** Delete File: ", "*** End Patch")):
+            if path:
+                edits.append((str(cwd / path), "\n".join(added)))
+            path, added = None, []
+            if line.startswith(("*** Add File: ", "*** Update File: ")):
+                path = line.split(": ", 1)[1].strip()
+        elif line.startswith("*** Move to: ") and path:
+            path = line.split(": ", 1)[1].strip()
+        elif path and line.startswith("+"):
+            added.append(line[1:])
+    if path:
+        edits.append((str(cwd / path), "\n".join(added)))
+    return edits
+
+
 def ensure_directory(path: Path) -> bool:
     """Ensure a directory exists, creating it if necessary."""
     try:

@@ -5,6 +5,8 @@ description: Show current project progress across all Kiln phases (planning, out
 model: claude-haiku-4-5-20251001
 ---
 
+> `${CLAUDE_PLUGIN_ROOT}` is the Kiln plugin folder, the one holding `AGENTS.md`. If your host leaves it unset, put that folder's path in its place.
+
 # /kiln-status
 
 Display comprehensive status of your Kiln writing project.

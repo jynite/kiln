@@ -1,6 +1,6 @@
 ---
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash
-argument-hint: [premise text] | "continue"
+argument-hint: '[premise text] | "continue"'
 description: Start planning a novel using the Kiln Structure. Provide a premise/synopsis to begin, or use "continue" to resume an in-progress planning session.
 ---
 

@@ -1,8 +1,10 @@
 ---
 allowed-tools: Read, Glob, Grep, Bash, Task
-argument-hint: [chapter range] | "latest"
+argument-hint: '[chapter range] | "latest"'
 description: Manually trigger a bi-chapter review using 6 specialized agents. Use between automatic reviews or for specific chapters.
 ---
+
+> `${CLAUDE_PLUGIN_ROOT}` is the Kiln plugin folder, the one holding `AGENTS.md`. If your host leaves it unset, put that folder's path in its place.
 
 # /kiln-check
 

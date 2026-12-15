@@ -5,6 +5,23 @@ All notable changes to Kiln are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-12-15
+
+Kiln now runs outside Claude Code.
+
+### Added
+
+- **Codex plugin.** `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json` let Codex install Kiln with `codex plugin marketplace add`. Each skill has an `agents/openai.yaml` card.
+- **Cursor manifest.** `.cursor-plugin/plugin.json`.
+- **`AGENTS.md`** for any agent that reads files and runs Python. It maps each request to the right playbook and says what to do in place of `AskUserQuestion`, `Task(...)` reviews, hooks and slash commands. Every skill links it.
+- **`chat/kiln-prompt.md`**, one file for chat-only assistants (ChatGPT, Claude.ai, Gemini, local models). Rebuild it with `python scripts/build_prompt_bundle.py`.
+
+### Fixed
+
+- Kiln's save hooks read Codex edits. Codex fires them for `apply_patch` with the patch text instead of a file path, so all four edit hooks now find the changed files in the patch, and a patch that touches several files backs up each one. Tested with Codex's payload format; not yet run in a live Codex session.
+- Command `argument-hint` lines are quoted YAML strings. Codex skipped commands whose hints did not parse.
+- `bump_version.py` updates every manifest, including the marketplace entry it used to miss.
+
 ## [1.0.0] - 2026-12-15
 
 First release of Kiln.

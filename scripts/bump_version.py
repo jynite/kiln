@@ -13,6 +13,14 @@ import json
 import sys
 from pathlib import Path
 
+# Every manifest that carries Kiln's version: Claude Code, its marketplace, Codex, Cursor.
+MANIFESTS = (
+    ".claude-plugin/plugin.json",
+    ".claude-plugin/marketplace.json",
+    ".codex-plugin/plugin.json",
+    ".cursor-plugin/plugin.json",
+)
+
 
 def get_script_dir() -> Path:
     return Path(__file__).parent
@@ -36,12 +44,15 @@ def write_version(version: str) -> None:
     version_file = plugin_root / "VERSION"
     version_file.write_text(f"{version}\n", encoding="utf-8")
 
-    # Update plugin.json
-    plugin_json = plugin_root / ".claude-plugin" / "plugin.json"
-    if plugin_json.exists():
-        data = json.loads(plugin_json.read_text(encoding="utf-8"))
-        data["version"] = version
-        plugin_json.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    # Update every host's manifest (a marketplace file holds its version per plugin entry)
+    for rel in MANIFESTS:
+        path = plugin_root / rel
+        if not path.exists():
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for entry in data.get("plugins", [data]):
+            entry["version"] = version
+        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def bump_version(current: str, bump_type: str) -> str:

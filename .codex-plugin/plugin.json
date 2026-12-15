@@ -1,0 +1,45 @@
+{
+  "name": "kiln",
+  "version": "1.0.1",
+  "description": "Plugin for Claude Code, Codex and other AI agents that takes a novel in any genre from premise to first draft: planning, chapter outlines, scene-by-scene drafting in your voice, reviews and editing.",
+  "author": {
+    "name": "jynite",
+    "url": "https://github.com/jynite"
+  },
+  "homepage": "https://github.com/jynite/kiln",
+  "repository": "https://github.com/jynite/kiln",
+  "license": "GPL-3.0",
+  "keywords": [
+    "claude-code",
+    "claude-code-plugin",
+    "ai-agents",
+    "codex-plugin",
+    "codex",
+    "ai-writing",
+    "novel-writing",
+    "fiction-writing",
+    "book-writing",
+    "creative-writing",
+    "story-structure",
+    "storytelling",
+    "outlining",
+    "worldbuilding",
+    "writing-tool",
+    "kiln-structure"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Kiln",
+    "shortDescription": "Write a novel from premise to first draft",
+    "longDescription": "Kiln plans your story with you, outlines it chapter by chapter, drafts it scene by scene in your voice, reviews every two chapters and edits the result. It marks anything it invents, keeps AI tells out of the prose, and works for any genre.",
+    "developerName": "jynite",
+    "category": "Productivity",
+    "websiteUrl": "https://github.com/jynite/kiln",
+    "defaultPrompt": [
+      "Use $kiln-planner to plan a novel from my premise.",
+      "Use $kiln-outliner to outline my planned novel chapter by chapter.",
+      "Use $kiln-writer to draft the next scene in my voice.",
+      "Use $kiln-editor to run a line edit on chapter 3."
+    ]
+  }
+}

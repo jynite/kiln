@@ -21,6 +21,7 @@ import sys
 from typing import Optional, Tuple
 
 from draft_utils import is_draft_file, setup_logging, get_plugin_root
+from cross_platform import hook_edits
 
 # Ensure Python 3.8+
 if sys.version_info < (3, 8):
@@ -196,13 +197,8 @@ def main():
         # Read JSON input from stdin (PostToolUse hook format)
         input_data = json.loads(sys.stdin.read())
 
-        # Check tool_name for consistency (defense-in-depth)
-        tool_name = input_data.get('tool_name', '')
-        if tool_name not in ('Write', 'Edit'):
-            sys.exit(0)
-
-        tool_input = input_data.get('tool_input', {})
-        file_path = tool_input.get('file_path', '')
+        # Write/Edit (Claude Code) or apply_patch (Codex): first draft file touched
+        file_path = next((p for p, _ in hook_edits(input_data) if is_draft_file(p)), '')
 
         # Check if this is a draft file
         if not is_draft_file(file_path):

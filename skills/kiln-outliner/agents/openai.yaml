@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kiln Outliner"
+  short_description: "Turn Kiln planning into chapter outlines"
+  default_prompt: "Use $kiln-outliner to outline my planned novel."

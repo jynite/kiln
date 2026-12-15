@@ -1,6 +1,6 @@
 ---
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash
-argument-hint: [chapter number] | "all"
+argument-hint: '[chapter number] | "all"'
 description: Revision and editing workflows for Kiln manuscripts. Handles developmental, line, copy editing, and polish.
 ---
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kiln Planner"
+  short_description: "Plan a novel with the 36-beat Kiln Structure"
+  default_prompt: "Use $kiln-planner to plan a novel from my premise."

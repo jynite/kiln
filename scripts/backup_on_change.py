@@ -22,7 +22,8 @@ if sys.version_info < (3, 8):
 from cross_platform import (
     find_kiln_project_with_type,
     get_backup_directory,
-    encode_path_b64
+    encode_path_b64,
+    hook_edits
 )
 
 
@@ -274,23 +275,20 @@ def main():
 
     # Extract file path from hook data
     # PostToolUse hook provides tool_input which may contain file_path
-    file_path = None
+    # Write/Edit (Claude Code) or apply_patch (Codex, possibly several files); else direct input
+    paths = [p for p, _ in hook_edits(input_data)] or [input_data.get("file_path")]
+    paths = [p for p in paths if p]
 
-    tool_input = input_data.get("tool_input", {})
-    if isinstance(tool_input, dict):
-        file_path = tool_input.get("file_path")
-
-    # Also check direct input
-    if not file_path:
-        file_path = input_data.get("file_path")
-
-    if not file_path:
+    if not paths:
         # No file path - nothing to do, exit silently with empty output
         print("{}")
         sys.exit(0)
 
-    # Perform backup (errors are logged internally, non-blocking)
-    result = incremental_backup(file_path)
+    # Perform backups (errors are logged internally, non-blocking)
+    for p in paths:
+        incremental_backup(p)
+    # The review reminder below follows the chapter file, if the call touched one
+    file_path = next((p for p in paths if is_chapter_file(p)[0]), paths[0])
 
     # Check if this was a chapter file and if review is now due
     try:
