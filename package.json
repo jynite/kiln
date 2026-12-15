@@ -1,0 +1,42 @@
+{
+  "name": "kiln-novel",
+  "version": "1.0.3",
+  "description": "Novel-writing tool for LLMs: install Kiln into Claude Code, Codex, any coding agent or a chat assistant.",
+  "bin": {
+    "kiln-novel": "bin/kiln.js"
+  },
+  "files": [
+    "bin/",
+    "AGENTS.md",
+    "agents/",
+    "commands/",
+    "rules/",
+    "scripts/",
+    "skills/",
+    "templates/",
+    "The-Kiln-Structure/",
+    "chat/",
+    "LICENSE",
+    "!**/__pycache__",
+    "!**/*.pyc"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "novel-writing",
+    "ai-writing",
+    "claude-code",
+    "codex",
+    "agent-skills",
+    "creative-writing",
+    "writing-assistant"
+  ],
+  "homepage": "https://github.com/jynite/kiln",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jynite/kiln.git"
+  },
+  "license": "GPL-3.0",
+  "author": "jynite"
+}

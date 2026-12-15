@@ -23,7 +23,22 @@ Three things run in the background the whole time:
 
 ## Install
 
-Every agent install needs Python 3.8 or newer on your PATH, because the hooks and helper scripts are Python. Chat assistants need nothing.
+The quickest way, with Node.js 18 or newer:
+
+```
+npx kiln-novel
+```
+
+It installs the plugin into Claude Code and Codex, whichever it finds. Other options:
+
+```
+npx kiln-novel claude        # Claude Code only
+npx kiln-novel codex         # Codex only
+npx kiln-novel agents        # copy Kiln to ~/.kiln for Cursor, Gemini CLI, OpenCode and others
+npx kiln-novel chat          # save kiln-prompt.md for ChatGPT, Claude.ai, Gemini
+```
+
+Every agent install needs Python 3.8 or newer on your PATH, because the hooks and helper scripts are Python. Chat assistants need nothing. To install by hand instead, follow the section for your tool below.
 
 | You use | How Kiln runs | Checked on |
 |---|---|---|
@@ -55,10 +70,20 @@ Start a new Codex session. You get the four skills (planner, outliner, writer, e
 ### Cursor, Gemini CLI, OpenCode, Copilot, Aider and other coding agents
 
 ```
-git clone https://github.com/jynite/kiln.git
+npx kiln-novel agents
 ```
 
+or `git clone https://github.com/jynite/kiln.git`.
+
 Open your novel's folder in the agent and tell it: "Read `<path to kiln>/AGENTS.md` and follow it." That file maps each request ("plan my book", "write chapter 3") to the right playbook and says what to do where your tool has no Claude Code feature, such as running the save hooks by hand.
+
+### Skills only, with the skills CLI
+
+```
+npx skills add jynite/kiln
+```
+
+This copies just the four skills into the agents you pick. You get no slash commands, review agents or hooks, and the skills can't open Kiln's shared rules or `AGENTS.md`. Use one of the installs above for the full workflow.
 
 ### ChatGPT, Claude.ai, Gemini and other chat assistants
 
