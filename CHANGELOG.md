@@ -5,6 +5,17 @@ All notable changes to Kiln are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-12-15
+
+### Fixed
+
+- Claude Code loaded none of Kiln's four skills: the marketplace entry pointed at each `SKILL.md` instead of its folder. A test now checks that every manifest path loads.
+- `bump_version.py` lists every file it updates.
+
+### Changed
+
+- The README install guide covers every host. Its terminal commands for Claude Code, Codex and git were run before release.
+
 ## [1.0.1] - 2026-12-15
 
 Kiln now runs outside Claude Code.

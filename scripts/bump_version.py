@@ -100,8 +100,8 @@ def main():
 
     print(f"Version bumped: {current} -> {new_version}")
     print("\nUpdated files:")
-    print("  - VERSION")
-    print("  - .claude-plugin/plugin.json")
+    for rel in ("VERSION",) + MANIFESTS:
+        print(f"  - {rel}")
     print("\nDon't forget to update CHANGELOG.md!")
 
 

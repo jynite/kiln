@@ -1,6 +1,8 @@
-# Kiln: a novel-writing plugin for Claude Code, Codex and other AI agents
+# Kiln: a novel-writing tool for LLMs
 
-Kiln is a plugin for Claude Code, Codex and other AI agents that takes a novel from a one-line premise to a finished first draft. It plans the story with you, outlines it chapter by chapter, drafts the prose scene by scene in your voice, then edits it.
+**Works with Claude Code, Codex, Cursor, Gemini CLI, ChatGPT and any other LLM.**
+
+Kiln takes a novel from a one-line premise to a finished first draft. It plans the story with you, outlines it chapter by chapter, drafts the prose scene by scene in your voice, then reviews and edits it. It runs as a native plugin in Claude Code and Codex, as a set of instructions any coding agent can follow, and as a single prompt for chat assistants.
 
 It's built on the Kiln Structure, a 36-beat story framework with three strands that run through the whole book: the Quest (what the hero has to do), the Fire (what's changing inside them) and the Bonds (the people they could lose).
 
@@ -21,29 +23,46 @@ Three things run in the background the whole time:
 
 ## Install
 
-In Claude Code:
+Every agent install needs Python 3.8 or newer on your PATH, because the hooks and helper scripts are Python. Chat assistants need nothing.
+
+| You use | How Kiln runs | Checked on |
+|---|---|---|
+| Claude Code | Native plugin: slash commands, skills, review agents, hooks | Claude Code 2.1.334 |
+| Codex | Native plugin: skills, five commands, hooks | Codex CLI 0.173 |
+| Cursor, Gemini CLI, OpenCode, Copilot, Aider, others | The agent follows [AGENTS.md](AGENTS.md) | Not yet run in these tools |
+| ChatGPT, Claude.ai, Gemini, local models | One prompt file | Not yet run |
+
+### Claude Code
+
+In a terminal:
 
 ```
-/plugin marketplace add https://github.com/jynite/kiln.git
-/plugin install kiln@kiln
+claude plugin marketplace add jynite/kiln
+claude plugin install kiln@kiln
 ```
 
-Restart Claude Code after installing. You need Python 3.8 or newer on your PATH, because the hooks and helper scripts are Python.
+Inside Claude Code, the same commands work as `/plugin marketplace add jynite/kiln` and `/plugin install kiln@kiln`. Restart Claude Code afterwards, then type `/kiln:` to see the commands.
 
-In Codex:
+### Codex
 
 ```
 codex plugin marketplace add jynite/kiln
 codex plugin add kiln@kiln
 ```
 
-With Codex CLI 0.173, an install picks up the four skills and five of the nine commands (plan, outline, write, edit, status). Check, resume, rewrite and restore are reached through [AGENTS.md](AGENTS.md), which every skill links, so start with one of the skills ("plan my novel", "write the next scene"). Kiln's save hooks are written to handle Codex's edits too; allow them when Codex asks you to trust the plugin's hooks.
+Start a new Codex session. You get the four skills (planner, outliner, writer, editor) and five commands (plan, outline, write, edit, status). Check, resume, rewrite and restore come through [AGENTS.md](AGENTS.md), which every skill links, so begin with a skill: "use $kiln-planner to plan my novel". If Codex asks you to trust Kiln's hooks, allow them; they back up your files and scan for AI tells after each save.
 
-In Cursor, OpenCode, Gemini CLI, GitHub Copilot, Aider or any other agent that can read files and run Python, clone this repo and point the agent at [AGENTS.md](AGENTS.md). It maps each request to the right playbook and says what to do where your tool lacks a Claude Code feature.
+### Cursor, Gemini CLI, OpenCode, Copilot, Aider and other coding agents
 
-In ChatGPT, Claude.ai, Gemini or another chat-only assistant, give it [chat/kiln-prompt.md](chat/kiln-prompt.md) as the system prompt or first message. Chat has no scripts, so you save the documents it writes.
+```
+git clone https://github.com/jynite/kiln.git
+```
 
-What has been tried: Claude Code, and installing in Codex CLI 0.173 from a local copy. A live Codex writing session, the Cursor manifest and the other tools have not been tried yet.
+Open your novel's folder in the agent and tell it: "Read `<path to kiln>/AGENTS.md` and follow it." That file maps each request ("plan my book", "write chapter 3") to the right playbook and says what to do where your tool has no Claude Code feature, such as running the save hooks by hand.
+
+### ChatGPT, Claude.ai, Gemini and other chat assistants
+
+Paste [chat/kiln-prompt.md](chat/kiln-prompt.md) in as the system prompt or custom instructions, or upload it as the first message. Chat has no scripts, so the assistant prints each finished document and you save it yourself.
 
 ## Quick start
 

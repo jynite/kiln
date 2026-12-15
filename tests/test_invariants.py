@@ -61,6 +61,16 @@ class ManifestInvariants(unittest.TestCase):
         self.assertEqual(len(found), 1 + len(bump_version.MANIFESTS), "a manifest is missing")
         self.assertEqual({k: v for k, v in found.items() if v != version}, {})
 
+    def test_manifest_paths_load(self):
+        # Claude Code refuses a skills entry that points at SKILL.md instead of its folder.
+        for entry in manifests():
+            for key in ("skills", "commands", "agents"):
+                for rel in entry.get(key, []):
+                    p = ROOT / rel
+                    self.assertTrue(p.exists(), rel)
+                    if key == "skills":
+                        self.assertTrue(p.is_dir() and (p / "SKILL.md").is_file(), rel)
+
     def test_hosts_share_name_and_skills(self):
         claude, _ = manifests()
         codex = json.loads((ROOT / ".codex-plugin/plugin.json").read_text("utf-8"))
