@@ -1,0 +1,289 @@
+"""
+Invariants Kiln must always keep. Run from the repo root:
+
+    python -m unittest discover -s tests -v
+
+Each test reads the rule from the real files (manifests, hooks, scripts),
+never from a copy typed into the test.
+"""
+
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import scan_ai_tells  # noqa: E402
+
+# Files that may still name retired terms: history and legal text.
+HISTORY = {"CHANGELOG.md", "LICENSE"}
+RETIRED = [
+    r"crucible", r"forge[ -_]?point", r"ignition", r"dark[ -_]?mirror",
+    r"constellation", r"\bapex\b", r"kiln-continue", r"kiln-revise", r"kiln-review\b",
+    r"fantasy-writing\.md", r"\bsonny\b", r"forsonny",
+]
+
+
+def text_files():
+    for p in ROOT.rglob("*"):
+        if ".git" in p.parts or "__pycache__" in p.parts or not p.is_file():
+            continue
+        if p.suffix in (".md", ".py", ".json", ".sh", ".txt") or p.name == "VERSION":
+            yield p
+
+
+def manifests():
+    plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text("utf-8"))
+    market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text("utf-8"))
+    return plugin, market["plugins"][0]
+
+
+class ManifestInvariants(unittest.TestCase):
+    def test_every_agent_file_is_registered_in_both_manifests(self):
+        on_disk = sorted(f"./agents/{p.name}" for p in (ROOT / "agents").glob("*.md"))
+        plugin, market = manifests()
+        self.assertEqual(sorted(plugin["agents"]), on_disk)
+        self.assertEqual(sorted(market["agents"]), on_disk)
+
+    def test_version_matches_everywhere(self):
+        plugin, market = manifests()
+        version = (ROOT / "VERSION").read_text("utf-8").strip()
+        changelog = re.search(r"^## \[([^\]]+)\]", (ROOT / "CHANGELOG.md").read_text("utf-8"), re.M).group(1)
+        self.assertEqual({version, plugin["version"], market["version"], changelog}, {version})
+
+    def test_every_hook_script_exists(self):
+        hooks = json.loads((ROOT / "hooks/hooks.json").read_text("utf-8"))["hooks"]
+        scripts = []
+        for groups in hooks.values():
+            for group in groups:
+                for h in group["hooks"]:
+                    scripts += re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^\"\s]+)", h["command"])
+        self.assertTrue(scripts, "no hook scripts parsed: the parser is broken")
+        missing = [s for s in scripts if not (ROOT / s).is_file()]
+        self.assertEqual(missing, [])
+
+
+class ReferenceInvariants(unittest.TestCase):
+    def test_every_kiln_reference_resolves(self):
+        names = {p.stem for p in (ROOT / "commands").glob("*.md")}
+        names |= {p.stem for p in (ROOT / "agents").glob("*.md")}
+        names |= {p.name for p in (ROOT / "skills").iterdir() if p.is_dir()}
+        bad = set()
+        for p in text_files():
+            if p.suffix != ".md":
+                continue
+            for ref in re.findall(r"\bkiln:([a-z][a-z-]+)", p.read_text("utf-8", errors="replace")):
+                if ref not in names:
+                    bad.add(f"{p.relative_to(ROOT)}: kiln:{ref}")
+        self.assertEqual(sorted(bad), [])
+
+    def test_every_referenced_rule_file_exists(self):
+        bad = set()
+        for p in text_files():
+            for ref in re.findall(r"rules/([a-z-]+\.md)", p.read_text("utf-8", errors="replace")):
+                if not (ROOT / "rules" / ref).is_file() and p.name not in HISTORY:
+                    bad.add(f"{p.relative_to(ROOT)}: rules/{ref}")
+        self.assertEqual(sorted(bad), [])
+
+    def test_stated_agent_count_matches_agents(self):
+        count = len(list((ROOT / "agents").glob("*.md")))
+        words = {5: "five", 6: "six", 7: "seven"}
+        pattern = re.compile(r"\b(\d|five|six|seven) (?:specialized |review )?agents\b|\ball (\d) (?:review )?agents\b", re.I)
+        bad = []
+        for p in text_files():
+            if p.name in HISTORY or p.suffix != ".md":
+                continue
+            for m in pattern.finditer(p.read_text("utf-8", errors="replace")):
+                said = (m.group(1) or m.group(2)).lower()
+                if said not in (str(count), words.get(count)):
+                    bad.append(f"{p.relative_to(ROOT)}: '{m.group(0)}'")
+        self.assertEqual(bad, [])
+
+    def test_retired_names_never_return(self):
+        bad = []
+        for p in text_files():
+            if p.name in HISTORY or p.parent.name == "tests":
+                continue
+            text = p.read_text("utf-8", errors="replace").lower()
+            for term in RETIRED:
+                if re.search(term, text):
+                    bad.append(f"{p.relative_to(ROOT)}: {term}")
+        self.assertEqual(bad, [])
+
+
+class PlannerStateInvariants(unittest.TestCase):
+    def test_firing_point_keys_agree(self):
+        init = (ROOT / "skills/kiln-planner/scripts/init_project.py").read_text("utf-8")
+        compile_ = (ROOT / "skills/kiln-planner/scripts/compile_documents.py").read_text("utf-8")
+        mapping = (ROOT / "skills/kiln-planner/references/question-key-mapping.md").read_text("utf-8")
+        created = set(re.findall(r'"((?:fp\d_[a-z]+)|climax)": \{\}', init))
+        read = set(re.findall(r'\("((?:fp\d_[a-z]+)|climax)", ', compile_))
+        documented = set(re.findall(r"doc5_firing_points\.((?:fp\d_[a-z]+)|climax)\b", mapping))
+        self.assertEqual(len(created), 5, "parser found the wrong number of keys")
+        self.assertEqual(created, read)
+        self.assertEqual(created, documented)
+
+
+    def test_every_saved_answer_reaches_a_document(self):
+        compile_ = (ROOT / "skills/kiln-planner/scripts/compile_documents.py").read_text("utf-8")
+        mapping = (ROOT / "skills/kiln-planner/references/question-key-mapping.md").read_text("utf-8")
+        read = set(re.findall(r"get_answer\(\w+, '([a-z0-9_]+)'", compile_))
+        saved = set(re.findall(r"--answer \S+ ([a-z0-9_]+)", mapping))
+        self.assertGreater(len(saved), 50, "parser found too few saved keys")
+        self.assertEqual(sorted(saved - read), [], "answers the author gives but no document shows")
+
+
+    def test_documents_keep_non_ascii_answers(self):
+        # PYTHONUTF8=0 forces the pre-3.15 Windows default (cp1252) that Kiln's 3.8+ users get.
+        code = (
+            "import sys, tempfile, pathlib; sys.path.insert(0, sys.argv[1]); import compile_documents as c\n"
+            "vibe = 'romantasy \\U0001f525, \\u014ctsuki\\u2019s court'\n"
+            "st = {'project': {'title': 'T', 'premise': 'P', 'genre': 'g', 'vibe': vibe}, 'answers': {'doc1_kiln_thesis': {}}}\n"
+            "p = c.generate_kiln_thesis(st, tempfile.mkdtemp())\n"
+            "assert vibe in pathlib.Path(p).read_text('utf-8')\n"
+        )
+        env = dict(__import__("os").environ, PYTHONUTF8="0")
+        r = subprocess.run([sys.executable, "-c", code, str(ROOT / "skills/kiln-planner/scripts")],
+                           capture_output=True, text=True, env=env, timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr[-300:])
+
+
+BUILTIN_OPEN = re.compile(r"(?<![.\w])open\(([^)]*)\)")  # not zf.open / path.open
+
+
+PATH_TEXT_IO = re.compile(r"\.(?:read_text|write_text)\(")
+
+
+def unencoded_open(line):
+    m = BUILTIN_OPEN.search(line)
+    if m and "encoding" not in m.group(1) and not re.search(r"['\"][rwa]b\+?['\"]", m.group(1)):
+        return True
+    m = PATH_TEXT_IO.search(line)
+    rest = line[m.end():] if m else ""  # args can hold nested calls, so check the rest of the line
+    return bool(m) and not re.search(r"encoding|['\"]utf-8['\"]", rest)
+
+
+class EncodingInvariants(unittest.TestCase):
+    def test_checker_controls(self):
+        self.assertTrue(unencoded_open("with open(p, 'w') as f:"))
+        self.assertTrue(unencoded_open('with open(p) as f:'))
+        self.assertFalse(unencoded_open("with open(p, 'w', encoding='utf-8') as f:"))
+        self.assertFalse(unencoded_open("with open(p, 'rb') as f:"))
+        self.assertFalse(unencoded_open("with zf.open(name) as src:"))  # ZipFile.open takes no encoding
+        self.assertTrue(unencoded_open("v = path.read_text().strip()"))
+        self.assertFalse(unencoded_open('v = path.read_text(encoding="utf-8")'))
+        self.assertFalse(unencoded_open('v = path.read_text("utf-8")'))
+        self.assertFalse(unencoded_open('p.write_text(json.dumps(d, indent=2) + "x", encoding="utf-8")'))
+        self.assertTrue(unencoded_open('p.write_text(json.dumps(d, indent=2) + "x")'))
+
+    def test_every_text_open_names_its_encoding(self):
+        # Without encoding=, Windows on Python < 3.15 uses cp1252: emoji and most non-Latin names crash.
+        bad = []
+        for p in ROOT.rglob("*.py"):
+            if ".git" in p.parts or p.parent.name == "tests":
+                continue
+            for n, line in enumerate(p.read_text("utf-8").splitlines(), 1):
+                if unencoded_open(line):
+                    bad.append(f"{p.relative_to(ROOT)}:{n}")
+        self.assertEqual(bad, [])
+
+    def test_no_encoding_passed_to_zipfile_open(self):
+        bad = [f"{p.relative_to(ROOT)}:{n}" for p in ROOT.rglob("*.py") if ".git" not in p.parts
+               for n, line in enumerate(p.read_text("utf-8").splitlines(), 1)
+               if re.search(r"\bzf\.open\([^)]*encoding", line)]
+        self.assertEqual(bad, [])
+
+
+class ScannerInvariants(unittest.TestCase):
+    BAD = (
+        "It wasn't fear. It was something older. She let out a breath she didn't know "
+        "she was holding, a testament to the intricate tapestry of her grief.\n\n"
+        "He closed the door, signaling the end of the conversation.\n"
+    )
+
+    def run_hook(self, file_path):
+        payload = json.dumps({"tool_name": "Write", "tool_input": {"file_path": str(file_path)}})
+        return subprocess.run([sys.executable, str(ROOT / "scripts/scan_ai_tells.py")],
+                              input=payload, capture_output=True, text=True, timeout=30)
+
+    def test_cluster_is_reported_through_the_hook(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / ".kiln").mkdir()
+            f = Path(d) / "draft" / "chapter-01.md"
+            f.parent.mkdir()
+            f.write_text(self.BAD, "utf-8")
+            r = self.run_hook(f)
+        self.assertEqual(r.returncode, 0)
+        ctx = json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("not X, but Y", ctx)
+        self.assertIn(str(ROOT / "rules" / "no-ai-tells.md"), ctx)  # a path that exists in any project
+
+    def test_non_prose_paths_stay_silent(self):
+        with tempfile.TemporaryDirectory() as outside:  # no Kiln marker: someone else's planning/ folder
+            f = Path(outside) / "docs" / "planning" / "x.md"
+            f.parent.mkdir(parents=True)
+            f.write_text(self.BAD, "utf-8")
+            r = self.run_hook(f)
+            self.assertEqual((r.returncode, r.stdout), (0, ""), "fired outside a Kiln project")
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / ".kiln").mkdir()
+            for rel in ("notes/chapter.md", "draft/chapter.txt", ".kiln/draft/x.md"):
+                f = Path(d) / rel
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(self.BAD, "utf-8")
+                r = self.run_hook(f)
+                self.assertEqual((r.returncode, r.stdout), (0, ""), rel)
+
+    def test_single_hit_is_never_reported(self):
+        text = "The bridge was quiet. " * 50 + "It was a testament to old stone."
+        self.assertFalse(scan_ai_tells.should_report(scan_ai_tells.scan(text), len(text.split())))
+
+    def test_chatbot_residue_is_always_reported(self):
+        text = "Here is the revised scene.\n\n" + "The bridge was quiet. " * 200
+        self.assertTrue(scan_ai_tells.should_report(scan_ai_tells.scan(text), len(text.split())))
+
+    def test_first_person_cliches_are_caught(self):
+        # Patterns run on lowercased text; a capital "I" in a pattern can never match.
+        found = scan_ai_tells.scan("She drew a breath I didn't know I needed. Little did I know.")
+        self.assertEqual(len(found.get("stock phrase", [])), 2)
+
+    def test_assistant_phrases_in_story_are_not_residue(self):
+        for line in ('"Certainly, my lord," she said.', "He served as an aide.",
+                     '"Feel free to sit," he said.', "She let me know if you counted.",
+                     '"Read it.\nHere is the revised order," the general said.'):  # quote spans lines
+            self.assertNotIn("chatbot residue", scan_ai_tells.scan(line), line)
+
+    def test_example_planning_and_outline_stay_quiet(self):
+        for folder in ("planning", "outline"):
+            for p in sorted((ROOT / "Example Project" / folder).rglob("*.md")):
+                text = p.read_text("utf-8")
+                found = scan_ai_tells.scan(text, chapter=False)
+                self.assertFalse(scan_ai_tells.should_report(found, len(text.split())), p.name)
+
+    def test_every_skill_links_the_rule(self):
+        for skill in (ROOT / "skills").iterdir():
+            text = (skill / "SKILL.md").read_text("utf-8")
+            self.assertIn("../../rules/no-ai-tells.md", text, skill.name)
+            self.assertTrue((skill / "../../rules/no-ai-tells.md").resolve().is_file())
+
+    def test_dialogue_is_not_judged_as_narration(self):
+        found = scan_ai_tells.scan('"It was a testament, a tapestry, a pivotal day," she said.')
+        self.assertEqual(found, {})
+
+    def test_example_chapters_stay_quiet(self):
+        for p in sorted((ROOT / "Example Project/draft/chapters").glob("*.md")):
+            text = p.read_text("utf-8")
+            self.assertFalse(scan_ai_tells.should_report(scan_ai_tells.scan(text), len(text.split())), p.name)
+
+    def test_garbage_input_never_blocks(self):
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/scan_ai_tells.py")],
+                           input="not json", capture_output=True, text=True, timeout=30)
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+
+
+if __name__ == "__main__":
+    unittest.main()

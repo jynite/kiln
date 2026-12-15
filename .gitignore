@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+venv/
+ENV/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+nul
+desktop.ini
+
+# Project state (user-specific)
+.kiln/state/
+.kiln/backups/
+
+# Logs
+*.log
+
+# Secrets and local settings
+.env
+.env.*
+.claude/settings.local.json
+
+# Editor and merge leftovers
+*.bak
+*.orig
+*.rej
+*.tmp
+
+# Development archive (not part of plugin)
+_dev_archive/

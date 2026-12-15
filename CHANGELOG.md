@@ -1,0 +1,50 @@
+# Changelog
+
+All notable changes to Kiln are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-12-15
+
+First release of Kiln.
+
+### Added
+
+- **Planning** - `/kiln-plan` asks for your premise, genre and the vibe you're
+  going for, in your own words, then writes nine planning documents built on the Kiln Structure: 36 beats, three strands (Quest,
+  Fire, Bonds), four Firing Points plus the Climax, and the Mercy Engine.
+- **Outlining** - `/kiln-outline` turns the planning documents into a master
+  outline and chapter-by-chapter outlines, with a foreshadowing tracker.
+- **Writing** - `/kiln-write` and `/kiln-resume` draft scene by scene against
+  a captured style profile. Every scene sets craft anchors first (sensory entry,
+  POV interiority, emotional temperature, rhythm, a story-specific detail), and a
+  prose checklist runs at the end of each chapter.
+- **Revising** - `/kiln-rewrite` rewrites one passage, picked by `chapter`,
+  `chapter.scene` or description, with a chosen intent (tighten, intensify, slow
+  down, fix voice, raise stakes, sharpen sensory, de-AI) and continuity locked.
+- **Editing** - `/kiln-edit` runs developmental, line, copy and polish passes and
+  writes a diff report.
+- **Reviews** - `/kiln-check` and an automatic review every two chapters, using
+  six checker agents: continuity, outline, prose, AI tells, timeline and voice.
+- **Story bible** - characters, locations, relationships, inventory and mercy
+  acts tracked as the draft grows.
+- **Anti-hallucination** - drafts are checked against the planning documents,
+  and anything invented is marked `[INVENTED: ...]` for review.
+- **No AI tells** - `rules/no-ai-tells.md` lists the habits that make prose read
+  as machine-written (staged reveals, scene-ending morals, stock phrases, stock
+  body language, rhythm on autopilot) and how to fix them without touching story
+  facts. Every skill reads it. A scanner runs after every save inside a Kiln
+  project and asks Claude to fix a passage when tells cluster; single hits are
+  ignored. Run it by hand with `python scripts/scan_ai_tells.py <file.md>`.
+- **Backups** - automatic backups on every write, plus `/kiln-restore`.
+- **Status** - `/kiln-status` shows where a project stands.
+- **Hooks** - pre-write validation, session context load, post-write backup and
+  invented-marker extraction, the AI-tell scan, and a Stop hook that enforces pending reviews.
+- **Docs** - the full Kiln Structure guide with worksheets, and a ten-chapter
+  example project.
+- **Tests** - `tests/test_invariants.py` checks that manifests, hooks, `kiln:`
+  references, versions, agent counts and planner keys stay in agreement, that
+  every text file is read and written as UTF-8, and that the AI-tell scanner
+  reports clusters but never single hits. Run it with
+  `python -m unittest discover -s tests -v`.

@@ -1,0 +1,34 @@
+{
+  "name": "kiln",
+  "version": "1.0.0",
+  "description": "Claude Code plugin that takes a novel from premise to first draft: planning, chapter outlines, scene-by-scene drafting in your voice, reviews and editing. Works for any genre.",
+  "author": {
+    "name": "jynite"
+  },
+  "homepage": "https://github.com/jynite/kiln",
+  "repository": "https://github.com/jynite/kiln",
+  "license": "GPL-3.0",
+  "keywords": [
+    "claude-code",
+    "claude-code-plugin",
+    "ai-writing",
+    "novel-writing",
+    "fiction-writing",
+    "book-writing",
+    "creative-writing",
+    "story-structure",
+    "storytelling",
+    "outlining",
+    "worldbuilding",
+    "writing-tool",
+    "kiln-structure"
+  ],
+  "agents": [
+    "./agents/continuity-checker.md",
+    "./agents/outline-checker.md",
+    "./agents/prose-checker.md",
+    "./agents/tell-checker.md",
+    "./agents/timeline-checker.md",
+    "./agents/voice-checker.md"
+  ]
+}
