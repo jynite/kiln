@@ -1,6 +1,6 @@
 {
   "name": "kiln",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Plugin for Claude Code, Codex and other AI agents that takes a novel in any genre from premise to first draft: planning, chapter outlines, scene-by-scene drafting in your voice, reviews and editing.",
   "author": {
     "name": "jynite",

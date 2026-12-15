@@ -5,6 +5,13 @@ All notable changes to Kiln are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-15
+
+### Added
+
+- `rules/no-ai-tells.md` gains rules 18 to 30: stated themes, the ending tripod, the regeneration test, backstory briefings, embodied emotion on repeat, weather and scent on autopilot, filter words, slot-fill phrases, negation chains, mannered prose, over-connected casts, and polish that strips the human register. Credits to Nanako0129/sepia and conorbronsdon/avoid-ai-writing (both MIT; ideas paraphrased, no text copied).
+- `scripts/scan_ai_tells.py` also counts ozone, petrichor, gossamer, "barely above a whisper", "despite herself", "watched as", "a sense of ...", "a mix of X and Y" and "no X, no Y" chains. They still only report when tells cluster.
+
 ## [1.1.0] - 2026-12-15
 
 ### Added
