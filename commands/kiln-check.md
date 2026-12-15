@@ -55,7 +55,7 @@ CHAPTERS TO REVIEW:
 REFERENCE FILES:
 - Style profile: {PROJECT_ROOT}/style-profile.json
 
-Analyze for voice consistency against the style profile. Return a structured report following your output format.")
+Analyze for voice consistency against the style profile, including its learned rules. Return a structured report following your output format.")
 
 Task(subagent_type="kiln:continuity-checker", prompt="Review chapters X-Y for continuity errors.
 

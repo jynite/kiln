@@ -217,7 +217,7 @@ Focus: Prose quality scene-by-scene
 For each scene, check:
 - **Clarity** — Is meaning clear on first read?
 - **Economy** — Any wasted words or repetition?
-- **Voice** — Does it match the style profile?
+- **Voice** — Does it match the style profile, including its `learned` rules from the author's own edits?
 - **Sensory Detail** — Appropriate level for scene type
 - **Dialogue** — Natural, distinct voices, effective tags
 

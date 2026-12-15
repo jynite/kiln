@@ -43,6 +43,8 @@ Three safeguards run after every save:
 - **No AI tells.** A scanner catches the habits of machine-written prose, such as "a testament to", "It wasn't X. It was Y." reveals and a moral at the end of every scene. When they cluster, the passage gets fixed. Your style profile wins, and dialogue gets more slack than narration.
 - **Backups.** Every write is backed up.
 
+Kiln also learns your style as you go: from your hand edits to its scenes, scenes you write yourself, and what you ask it to change. At the end of each chapter it proposes what it noticed, and only the rules you approve are used.
+
 ## The Kiln Structure
 
 A 36-beat framework that treats the book like metal in a kiln: heat, pressure and hard choices shape the hero into something new. Three strands run through the whole book:

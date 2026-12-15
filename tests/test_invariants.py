@@ -363,5 +363,181 @@ class ScannerInvariants(unittest.TestCase):
         self.assertEqual((r.returncode, r.stdout), (0, ""))
 
 
+class StyleLearningInvariants(unittest.TestCase):
+    KILN = "Suddenly the door opened. She walked slowly into the cold room and sat down."
+    AUTHOR = "The door opened. She walked into the cold room and sat."
+
+    def hook(self, script, d, f, text):
+        payload = json.dumps({"tool_name": "Write", "cwd": str(d),
+                              "tool_input": {"file_path": str(f), "content": text}})
+        r = subprocess.run([sys.executable, str(ROOT / "scripts" / f"{script}.py")], input=payload,
+                           capture_output=True, text=True, timeout=60, cwd=str(d))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r
+
+    def kiln_writes(self, d, f, text):
+        # What the host does around one Write: PreToolUse, the write, PostToolUse.
+        self.hook("validate_before_write", d, f, text)
+        f.write_text(text, "utf-8")
+        self.hook("backup_on_change", d, f, text)
+
+    def edits(self, d):
+        log = d / ".kiln/style/edits.jsonl"
+        return [json.loads(l) for l in log.read_text("utf-8").splitlines()] if log.exists() else []
+
+    def test_author_edits_are_learned_and_kiln_edits_are_not(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / ".kiln").mkdir()
+            f = d / "draft" / "chapter-01.md"
+            f.parent.mkdir()
+            self.kiln_writes(d, f, self.KILN)
+            self.kiln_writes(d, f, self.KILN + " Kiln revised this.")
+            self.assertEqual(self.edits(d), [], "Kiln's own rewrite is not the author's style")
+
+            f.write_text(self.AUTHOR, "utf-8")  # the author edits in their own editor
+            self.kiln_writes(d, f, self.AUTHOR + " Next scene.")
+            logged = self.edits(d)
+            self.assertEqual(len(logged), 1, "the edit must be logged before Kiln writes over it")
+            self.assertEqual(logged[0]["file"], "draft/chapter-01.md")
+            self.assertIn("suddenly", logged[0]["cut"])
+            self.assertIn("slowly", logged[0]["cut"])
+
+            self.kiln_writes(d, f, self.AUTHOR + " Next scene, again.")
+            self.assertEqual(len(self.edits(d)), 1, "an edit is counted once")
+
+    def test_session_start_picks_up_edits_made_between_sessions(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / ".kiln").mkdir()
+            f = d / "draft" / "chapter-01.md"
+            f.parent.mkdir()
+            self.kiln_writes(d, f, self.KILN)
+            f.write_text(self.AUTHOR, "utf-8")
+            r = subprocess.run([sys.executable, str(ROOT / "scripts/load_project_context.py")], input="{}",
+                               capture_output=True, text=True, timeout=60, cwd=str(d))
+            self.assertIn("Author edited or wrote 1 scene", json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"])
+            self.assertEqual(len(self.edits(d)), 1)
+
+    def test_non_draft_files_are_not_learned_from(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / ".kiln").mkdir()
+            f = d / "planning" / "cast.md"
+            f.parent.mkdir()
+            self.kiln_writes(d, f, self.KILN)
+            self.assertFalse((d / ".kiln/style/kiln-versions").exists())
+
+    def session_start(self, d):
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/load_project_context.py")], input="{}",
+                           capture_output=True, text=True, timeout=60, cwd=str(d))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
+
+    def test_scenes_the_author_wrote_from_scratch_are_learned(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / ".kiln").mkdir()
+            old = d / "draft" / "chapter-01.md"
+            old.parent.mkdir()
+            old.write_text(self.KILN, "utf-8")  # written by Kiln before learning existed
+            self.session_start(d)
+            self.assertEqual(self.edits(d), [], "chapters from before learning are not the author's")
+
+            mine = d / "draft" / "chapter-02.md"
+            mine.write_text('"Go," she said. ' + self.AUTHOR, "utf-8")  # the author writes a scene
+            self.assertIn("wrote 1 scene", self.session_start(d))
+            [e] = self.edits(d)
+            self.assertEqual((e["kind"], e["file"]), ("authored", "draft/chapter-02.md"))
+            self.assertGreater(e["dialogue_share"], 0)
+
+            # Kiln about to write over a scene the author just wrote: learned first.
+            third = d / "draft" / "chapter-03.md"
+            third.write_text(self.AUTHOR, "utf-8")
+            self.kiln_writes(d, third, self.KILN)
+            self.assertEqual([e["file"] for e in self.edits(d)][-1], "draft/chapter-03.md")
+
+            from style_learning import summary
+            self.assertEqual([a["file"] for a in summary(d)["authored"]],
+                             ["draft/chapter-02.md", "draft/chapter-03.md"])
+
+    def test_outlines_are_not_learned_from(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / ".kiln").mkdir()
+            f = d / "outline" / "chapters" / "chapter-01.md"
+            f.parent.mkdir(parents=True)
+            self.kiln_writes(d, f, self.KILN)
+            self.session_start(d)
+            f.write_text(self.AUTHOR, "utf-8")
+            self.session_start(d)
+            self.assertEqual(self.edits(d), [])
+
+    def test_chat_requests_are_learned(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / ".kiln").mkdir()
+            for _ in range(2):
+                r = subprocess.run([sys.executable, str(ROOT / "scripts/style_learning.py"), "note", "fewer adverbs"],
+                                   capture_output=True, text=True, timeout=30, cwd=str(d))
+                self.assertEqual(r.returncode, 0, r.stderr)
+            from style_learning import summary
+            self.assertEqual(summary(d)["asked"], [{"request": "fewer adverbs", "times": 2}])
+
+    def test_only_repeated_edits_become_patterns(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / ".kiln").mkdir()
+            (d / "draft").mkdir()
+            for n in (1, 2):
+                f = d / "draft" / f"chapter-0{n}.md"
+                self.kiln_writes(d, f, self.KILN)
+                f.write_text(self.AUTHOR if n == 1 else self.KILN.replace("Suddenly the", "The"), "utf-8")
+            self.session_start(d)
+            from style_learning import summary
+            cut = {p["edit"]: p["scenes"] for p in summary(d)["patterns"]["cut"]}
+            self.assertEqual(cut.get("suddenly"), 2, "cut in two scenes is a habit")
+            self.assertNotIn("slowly", cut, "cut in one scene is a fix")
+
+    def test_scenes_saved_by_kiln_scripts_are_not_the_authors(self):
+        # save_draft.py writes through Bash, so no Write hook fires. It must still record Kiln's version.
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / ".kiln/state").mkdir(parents=True)
+            (d / ".kiln/state/draft-state.json").write_text("{}", "utf-8")
+            (d / "story-bible.json").write_text("{}", "utf-8")
+            (d / "draft/chapters").mkdir(parents=True)
+            self.session_start(d)  # baseline taken before Kiln writes anything
+            scene = d / "scene.txt"
+            scene.write_text(self.KILN, "utf-8")
+            r = subprocess.run([sys.executable, str(ROOT / "skills/kiln-writer/scripts/save_draft.py"), str(d),
+                                "--scene", "1", "1", str(scene)], capture_output=True, text=True, timeout=60)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.session_start(d)
+            self.assertEqual(self.edits(d), [], "a scene Kiln saved is not one the author wrote")
+            ch = d / "draft/chapters/ch01.md"
+            ch.write_text(ch.read_text("utf-8").replace("Suddenly the", "The"), "utf-8")
+            self.session_start(d)
+            self.assertEqual([e["kind"] for e in self.edits(d)], ["edit"])
+
+    def test_restores_record_kiln_versions(self):
+        for script in ("restore_backup", "restore_project"):
+            src = (ROOT / "scripts" / f"{script}.py").read_text("utf-8")
+            self.assertRegex(src, r"shutil\.copy2\([^)]*\)\n\s+remember\(", script)
+
+    def test_markers_and_whitespace_are_not_style(self):
+        from style_learning import compare
+        self.assertIsNone(compare("She ran.  [INVENTED: the toll] He hid.", "She ran. He hid."))
+        self.assertIsNone(compare(self.KILN, self.KILN.replace(" ", "  ")))
+        self.assertIsNone(compare("---\ntitle: one\n---\n" + self.KILN, "---\ntitle: two\n---\n" + self.KILN))
+
+    def test_compare_finds_swaps_and_sentence_length(self):
+        from style_learning import compare
+        self.assertIsNone(compare(self.KILN, self.KILN))
+        e = compare("He exclaimed loudly. It was big.", "He said. It was big.")
+        self.assertIn(["exclaimed loudly", "said"], e["swapped"])
+        self.assertLess(e["sentence_words"][1], e["sentence_words"][0])
+
+
 if __name__ == "__main__":
     unittest.main()

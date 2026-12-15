@@ -19,7 +19,7 @@ Analyze the provided chapters against the author's style sample to identify voic
 
 **Use the file paths provided in the task prompt.** The prompt will include absolute paths for:
 
-1. **Style profile** - JSON file containing the author's documented style preferences
+1. **Style profile** - JSON file containing the author's documented style preferences. Its `learned` rules come from the author's own edits and writing; they win over the original capture where the two disagree, so flag any break from them.
 2. **Chapters to review** - The specific chapter files to analyze
 
 Read the files using the absolute paths provided. Do not search for files - use the paths given.

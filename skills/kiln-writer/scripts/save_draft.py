@@ -9,6 +9,15 @@ from datetime import datetime
 # Import shared state sync function to avoid duplication
 from update_story_bible import sync_draft_state, load_bible
 
+def _remember_for_style(path):
+    # Kiln wrote this file, so it is not the author's style. See scripts/style_learning.py.
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts"))
+        from style_learning import remember
+        remember(path)
+    except ImportError:
+        pass
+
 
 def save_scene(
     path: str, 
@@ -92,6 +101,7 @@ def save_scene(
     # Save chapter file
     with open(chapter_file, "w", encoding="utf-8") as f:
         f.write(chapter_content)
+    _remember_for_style(chapter_file)
     
     # Count words in scene
     word_count = len(content.split())

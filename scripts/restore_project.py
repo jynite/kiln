@@ -20,6 +20,9 @@ from pathlib import Path
 from datetime import datetime
 from typing import Optional, List, Dict, Any
 
+sys.path.insert(0, str(Path(__file__).parent))
+from style_learning import remember  # noqa: E402
+
 # Ensure Python 3.8+
 if sys.version_info < (3, 8):
     print("Error: Python 3.8+ required", file=sys.stderr)
@@ -544,6 +547,7 @@ def restore_incremental(
         try:
             ensure_directory(target.parent)
             shutil.copy2(backup_file, target)
+            remember(target)  # a restore is not the author's edit
             restored.append(str(target))
         except Exception as e:
             errors.append(f"{safe_name}: {e}")

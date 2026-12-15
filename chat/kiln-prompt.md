@@ -1380,7 +1380,7 @@ Based on your sample, here's your style profile:
 2. **Previous chapter summary** (from story bible—NOT full text)
 3. **Active character states** (from story bible)
 4. **Relevant foreshadowing** (plants that pay off OR are planted this chapter)
-5. **Style profile** (from Phase 2)
+5. **Style profile** (from Phase 2), including its `learned` rules. Learned rules come from the author's own edits and win over the original capture where they disagree.
 
 **Do NOT load:**
 - Full text of previous chapters (too large)
@@ -1464,6 +1464,8 @@ Status: [Under/On target/Over]
 - [✓] No filter words bloat ("she saw/felt/noticed"), no purple overwriting
 - [✓] At least one image or detail that only THIS story could contain
 ```
+
+**Learn from the author's edits** (see `references/style-capture.md`, Learning from Edits): run `python ${CLAUDE_PLUGIN_ROOT}/scripts/style_learning.py summary` from the project folder. If it reports patterns, requests or author-written scenes, propose learned rules from them before the chapter approval question. Add only the ones the author accepts. Whenever the author asks you to change prose in chat, log it first with `style_learning.py note`.
 
 Use AskUserQuestion for chapter approval:
 ```json
@@ -1912,7 +1914,7 @@ Focus: Prose quality scene-by-scene
 For each scene, check:
 - **Clarity** — Is meaning clear on first read?
 - **Economy** — Any wasted words or repetition?
-- **Voice** — Does it match the style profile?
+- **Voice** — Does it match the style profile, including its `learned` rules from the author's own edits?
 - **Sensory Detail** — Appropriate level for scene type
 - **Dialogue** — Natural, distinct voices, effective tags
 

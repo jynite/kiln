@@ -25,6 +25,7 @@ from cross_platform import (
     encode_path_b64,
     hook_edits
 )
+from style_learning import is_prose, snapshot
 
 
 def get_timestamp():
@@ -287,6 +288,11 @@ def main():
     # Perform backups (errors are logged internally, non-blocking)
     for p in paths:
         incremental_backup(p)
+        if is_prose(p):
+            try:
+                snapshot(Path(p))  # Kiln's version, so later author edits show up as a diff
+            except OSError:
+                pass
     # The review reminder below follows the chapter file, if the call touched one
     file_path = next((p for p in paths if is_chapter_file(p)[0]), paths[0])
 

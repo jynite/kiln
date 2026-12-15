@@ -15,9 +15,9 @@ style profile and craft anchors — nothing else in the manuscript is touched.
 
 **IMPORTANT:** When this command is invoked, you MUST:
 
-1. **Locate the target passage** from the argument (see Targeting below).
+1. **Locate the target passage** from the argument (see Targeting below). If the author said what they want changed, log it so Kiln learns from it: `python ${CLAUDE_PLUGIN_ROOT}/scripts/style_learning.py note "<their words>" <file>`.
 2. **Load context for fidelity** — do NOT revise blind:
-   - The style profile (`draft/style-profile.md` or the project's style sample)
+   - The style profile (`style-profile.json` at the project root), including its `learned` rules from the author's own edits
    - The relevant chapter outline (the scene's Goal / Conflict / Turn / beats)
    - The story bible (character states, established names, timeline) for continuity
    - Any bi-chapter review report flagging this passage

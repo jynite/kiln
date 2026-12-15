@@ -5,6 +5,17 @@ All notable changes to Kiln are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-15
+
+### Added
+
+- **Kiln learns your style as you write.** It learns from your hand edits to its scenes (in any editor), from scenes you write yourself, and from the changes you ask for in chat. At the end of each chapter it proposes what it noticed as style rules, and you keep or drop each one. Kept rules go in a `learned` section of `style-profile.json`, and every later scene, rewrite, edit and voice review follows them.
+- `scripts/style_learning.py`: `snapshot`, `harvest`, `note` and `summary`. The hooks run it in Claude Code and Codex; AGENTS.md says when to run it by hand anywhere else.
+
+### Fixed
+
+- `/kiln:kiln-rewrite` looked for the style profile at `draft/style-profile.md`. It now reads `style-profile.json` at the project root.
+
 ## [1.0.3] - 2026-12-15
 
 ### Added

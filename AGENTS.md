@@ -48,6 +48,11 @@ When a file says `/kiln:kiln-plan` or another slash command, it means the matchi
 | After writing or editing a chapter, planning or outline file | `python <kiln>/scripts/scan_ai_tells.py <file>`, then fix what it reports using `<kiln>/rules/no-ai-tells.md` |
 | Before a big rewrite or edit pass | `python <kiln>/scripts/backup_project.py <project folder>` |
 | At the start of a session | `python <kiln>/scripts/load_project_context.py`, run from the project folder |
+| After writing a draft file | `python <kiln>/scripts/style_learning.py snapshot <file>`, so the author's later edits can be learned from |
+| Before writing over a draft file the author may have edited | `python <kiln>/scripts/style_learning.py harvest <file>` |
+| When the author asks for a prose change in chat | `python <kiln>/scripts/style_learning.py note "<their words>" [<file>]`, before making it |
+| At the start of a session, after the context loader | `python <kiln>/scripts/style_learning.py harvest`, to learn from edits and scenes the author wrote |
+| At the end of each chapter | `python <kiln>/scripts/style_learning.py summary`, then propose its patterns as learned style rules (see `skills/kiln-writer/references/style-capture.md`) |
 | Every two finished chapters | the review in `commands/kiln-check.md`, before writing more |
 
 ## Rules that always apply

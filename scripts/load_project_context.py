@@ -26,6 +26,7 @@ if sys.version_info < (3, 8):
 
 # Import shared project detection from cross_platform
 from cross_platform import find_kiln_project_with_type
+from style_learning import harvest_all
 
 
 def get_project_context(project_root: Path, structure_type: str = None) -> str:
@@ -170,6 +171,15 @@ def get_project_context(project_root: Path, structure_type: str = None) -> str:
         context_parts.append("No active session state found.")
         context_parts.append("Use /kiln:kiln-plan to start a new project")
         context_parts.append("or /kiln:kiln-resume to resume an existing one.")
+
+    try:
+        edited = harvest_all(project_root)
+    except OSError:
+        edited = []
+    if edited:
+        context_parts.append("")
+        context_parts.append(f"Author edited or wrote {len(edited)} scene(s) since Kiln last saw them. "
+                             "Read what they changed before writing (style_learning.py summary).")
 
     context_parts.append("")
     context_parts.append("Available commands:")

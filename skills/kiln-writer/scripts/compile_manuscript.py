@@ -8,6 +8,15 @@ from datetime import datetime
 
 from update_story_bible import load_bible
 
+def _remember_for_style(path):
+    # Kiln wrote this file, so it is not the author's style. See scripts/style_learning.py.
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts"))
+        from style_learning import remember
+        remember(path)
+    except ImportError:
+        pass
+
 
 def compile_manuscript(path: str, output_format: str = "md") -> str:
     """
@@ -77,6 +86,7 @@ def compile_manuscript(path: str, output_format: str = "md") -> str:
     output_file = os.path.join(manuscript_dir, f"full-manuscript.{output_format}")
     with open(output_file, "w", encoding="utf-8") as f:
         f.write(manuscript_text)
+    _remember_for_style(output_file)
     
     print(f"[OK] Manuscript compiled: {output_file}")
     print(f"   Chapters: {len(chapters)}")
@@ -87,6 +97,7 @@ def compile_manuscript(path: str, output_format: str = "md") -> str:
     report_file = os.path.join(manuscript_dir, "chapter-word-counts.md")
     with open(report_file, "w", encoding="utf-8") as f:
         f.write(report)
+    _remember_for_style(report_file)
     print(f"   Word count report: {report_file}")
     
     # Generate continuity report
@@ -94,6 +105,7 @@ def compile_manuscript(path: str, output_format: str = "md") -> str:
     continuity_file = os.path.join(manuscript_dir, "continuity-report.md")
     with open(continuity_file, "w", encoding="utf-8") as f:
         f.write(continuity)
+    _remember_for_style(continuity_file)
     print(f"   Continuity report: {continuity_file}")
     
     return output_file

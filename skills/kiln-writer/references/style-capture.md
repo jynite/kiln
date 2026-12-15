@@ -299,3 +299,33 @@ B) Adjustment needed: [specify]
 ```
 
 Incorporate feedback immediately into the style profile.
+
+## Learning from Edits
+
+What the author does with the prose is the best evidence of their voice. Kiln learns from three things, all logged to `.kiln/style/edits.jsonl`:
+
+- **Their edits to Kiln's scenes**, by hand in any editor. Kiln keeps a copy of every draft file as it last wrote it (`.kiln/style/kiln-versions/`). Before Kiln writes over a file, and at the start of each session, the difference is logged. Kiln's own rewrites are never logged, because they refresh the copy.
+- **Scenes they write from scratch.** A draft file Kiln never wrote is logged as the author's own, with its sentence length and dialogue share. Read those files as fresh style samples. The first session after this feature arrives only records what exists, so older Kiln chapters aren't mistaken for the author's.
+- **What they ask for in chat.** When the author asks Kiln to change prose ("too many adverbs", "make her colder"), log it before making the change:
+
+```
+python <kiln>/scripts/style_learning.py note "<their request, in their words>" [<file>]
+```
+
+At the end of each chapter, run from the project folder:
+
+```
+python <kiln>/scripts/style_learning.py summary
+```
+
+It reports edits that repeat across scenes (phrases the author cuts, words they add, swaps they make, and how their sentence length differs from Kiln's), every chat request with how often it came up, and the scenes the author wrote themselves. One edit is a fix, not a style, so edits are only listed once they show up in two scenes. A request said outright counts the first time.
+
+Turn each pattern into a plain rule ("cuts 'suddenly'", "prefers 'said' to other tags", "shorter sentences: about 11 words, Kiln wrote 16") and ask the author about each one with AskUserQuestion: keep, change or ignore. Write the ones they keep into `style-profile.json`:
+
+```json
+"learned": [
+  {"rule": "Cuts 'suddenly'", "evidence": "cut 4 times in 3 scenes", "added": "2026-12-15"}
+]
+```
+
+Keep `learned` separate from the captured profile so the author can see and remove any rule. Never add a rule they didn't approve, and drop a rule the moment they say it's wrong. Projects from before this existed have no `learned` key; treat it as empty.

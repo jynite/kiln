@@ -17,6 +17,7 @@ from typing import Optional
 
 from draft_utils import is_draft_file, setup_logging
 from cross_platform import find_kiln_project, hook_edits
+from style_learning import harvest
 from pathlib import Path
 
 # Ensure Python 3.8+
@@ -143,6 +144,11 @@ def main():
     drafts = [(p, t) for p, t in hook_edits(input_data) if is_draft_file(p)]
     if not drafts:
         sys.exit(0)
+    for path, _ in drafts:
+        try:
+            harvest(Path(path))  # the author's edits are lost once Kiln overwrites the file
+        except OSError:
+            pass
     file_path, content = drafts[0]
 
     # Skip empty content
