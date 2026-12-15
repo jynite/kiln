@@ -19,7 +19,7 @@ This folder contains a **complete example** of a novel developed using the Kiln.
 Example Project/
 |
 |-- CLAUDE.md              # Root memory document (project state + commands)
-|-- style-profile.md       # Author voice and style guidelines
+|-- style-profile.json     # Author voice and style guidelines
 |-- readme.md              # This file
 |
 |-- planning/              # Phase 1: Foundation documents
@@ -83,7 +83,7 @@ Then clear the content files and run `/kiln-plan` with your premise.
 | File | What It Demonstrates |
 |------|---------------------|
 | `CLAUDE.md` (root) | How to track project state across sessions |
-| `style-profile.md` | Defining author voice for consistent prose |
+| `style-profile.json` | Defining author voice for consistent prose |
 | `kiln-thesis.md` | The 36-beat structure in action |
 | `firing-points/` | Major turning points with emotional beats |
 | `edit-report-complete.md` | The review/revision workflow |
@@ -132,7 +132,7 @@ These strands converge at four **Firing Points** where the story's direction fun
 ## Notes
 
 - The `CLAUDE.md` files use a **lazy-loading architecture** - subdirectory files only load when you work in that phase, preserving context window
-- The `style-profile.md` was derived from sample prose to ensure consistent voice
+- The `style-profile.json` was derived from sample prose to ensure consistent voice. Rules Kiln learns from the author's edits go in its `learned` list
 - Edit reports show the bi-chapter review process that catches continuity and craft issues
 
 For full documentation on the Kiln, see the [main README](../README.md).
