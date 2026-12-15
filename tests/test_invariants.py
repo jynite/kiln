@@ -80,19 +80,6 @@ class ManifestInvariants(unittest.TestCase):
         for skill in (ROOT / "skills").iterdir():  # Codex shows each skill with its own UI card
             self.assertTrue((skill / "agents" / "openai.yaml").is_file(), skill.name)
 
-    def test_npm_package_ships_what_the_installer_copies(self):
-        pkg = json.loads((ROOT / "package.json").read_text("utf-8"))
-        script = (ROOT / pkg["bin"]["kiln-novel"]).read_text("utf-8")
-        copied = re.findall(r'"([^"]+)"', re.search(r"AGENT_FILES = \[(.*?)\]", script).group(1))
-        self.assertIn("AGENTS.md", copied)
-        listed = {f.rstrip("/") for f in pkg["files"]}
-        for rel in copied:
-            self.assertIn(rel, listed, f"{rel} is copied by `npx kiln-novel agents` but not packed")
-            self.assertTrue((ROOT / rel).exists(), rel)
-        # AGENTS.md sends agents to these folders; the copy must include them.
-        for ref in sorted(set(re.findall(r"`((?:skills|commands|agents|rules|scripts)/)", (ROOT / "AGENTS.md").read_text("utf-8")))):
-            self.assertIn(ref.rstrip("/"), copied, ref)
-
     def test_chat_bundle_is_current(self):
         r = subprocess.run([sys.executable, str(ROOT / "scripts/build_prompt_bundle.py"), "--check"],
                            capture_output=True, text=True, timeout=30)

@@ -9,8 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **`npx kiln-novel`** installs Kiln into Claude Code and Codex, copies it for any other agent (`agents`), or saves the chat prompt (`chat`). It needs only Node.js 18 or newer.
 - The README covers `npx skills add jynite/kiln` for a skills-only install.
+
+### Removed
+
+- The `npx kiln-novel` installer and its `package.json`, until the package can be published to npm.
 
 ## [1.0.2] - 2026-12-15
 

@@ -19,7 +19,6 @@ MANIFESTS = (
     ".claude-plugin/marketplace.json",
     ".codex-plugin/plugin.json",
     ".cursor-plugin/plugin.json",
-    "package.json",
 )
 
 
