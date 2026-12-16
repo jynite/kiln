@@ -34,6 +34,7 @@ STOCK_WORDS = [
     "delve", "delved", "myriad", "ethereal", "symphony", "kaleidoscope", "beacon",
     "ministrations", "pivotal", "crucial", "vibrant", "profound", "meticulous",
     "multifaceted", "interplay", "indelible", "resolute", "unwavering",
+    "ozone", "petrichor", "gossamer",
 ]
 STOCK_PHRASES = [
     r"a dance of", r"the weight of (?:it|his|her|their|the)", r"breath (?:s?he|they|i) didn'?t know",
@@ -42,6 +43,9 @@ STOCK_PHRASES = [
     r"the silence (?:was )?deafening", r"hung (?:heavy )?in the air", r"at its core",
     r"in that moment", r"little did (?:s?he|they|i) know", r"what (?:s?he|they) didn'?t know",
     r"here'?s the thing", r"every fiber of", r"sent shivers down",
+    r"barely above a whisper", r"despite (?:her|him|them|my)self", r"watched as",
+    r"a sense of \w+", r"a (?:mix|mixture|blend) of \w+ and \w+",
+    r"\bno \w+, no \w+",
 ]
 # One pass each over the text instead of one pass per entry. Matched against lowercased text.
 STOCK_WORD_RE = re.compile(r"\b(?:%s)\b" % "|".join(STOCK_WORDS))
