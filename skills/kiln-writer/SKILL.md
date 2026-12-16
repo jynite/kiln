@@ -101,6 +101,7 @@ Target words per chapter: [calculated from total ÷ chapters]
 POV style: [First/Third Limited/Third Omniscient/Multiple]
 Tense: [Past/Present]
 Genre and vibe: [from the Kiln Thesis "Genre and Vibe" section, in the author's words]
+Taste: [the book they love and the one it must not resemble, from the same section, in their words]
 Pacing preference: [Dense/Balanced/Breezy]
 ```
 
@@ -285,6 +286,7 @@ Status: [Under/On target/Over]
 
 **Prose-Quality Check:**
 - [✓] Voice matches the style profile (not generic "AI-competent")
+- [✓] Reads closer to the book the author loves than to the one they'd hate it to resemble (Kiln Thesis, "Genre and Vibe")
 - [✓] Scenes open on sensation/action, not exposition warm-up
 - [✓] Emotional temperature shifts across the chapter (no flat affect)
 - [✓] Sensory grounding present (sight/sound/smell/touch, not just dialogue)

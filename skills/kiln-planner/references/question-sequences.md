@@ -1,900 +1,183 @@
-# Question Sequences
+# Planning Variables
 
-Complete question bank for all 9 planning documents.
+Kiln plans a book by filling about 90 named variables. None of them is cut. By default Kiln fills each one itself from the premise and the earlier answers, and asks the author only when it can't make a useful guess or when the variable is marked **ask**. The author can switch to full Q&A at any point, and can reopen any single variable later.
 
-## Document 1: Kiln Thesis (10 Questions)
+`SKILL.md` (Phase 2) has the workflow. This file is the list.
 
-### Q1.1 — The Burden
-```
-**KILN THESIS — Question 1 of 10**
+## How to read the tables
 
-Every Kiln story has an external burden—something carried toward destruction or completion. What form does this burden take?
+- **Variable:** the name to use with the author and in the read-back. `quest.burden_origin` is saved as document `doc2_quest_strand`, key `burden_origin`; `references/question-key-mapping.md` has every save command.
+- **Ask in plain words:** the question as the author sees it. Swap `[Name]` for the protagonist's name and `[Villain]` for the antagonist's. The questions say "she" only as a placeholder; use the protagonist's own pronouns. Never show Kiln's labels (Burden, Fire, Bonds, Shadow, Firing Point, Mercy) in a question.
+- **Fill from:** what Kiln reads to make its own guess.
+- **Options differ in:** the direction the options spread across. Write the options from the premise and earlier answers, in the book's own names, one short line each. They must point different ways along this direction, not repeat one idea three times. Never offer a stock trope list.
+- **Ask when:** `infer` means fill it, and ask only if no useful guess is possible. `ask` means a wrong guess would derail a later step (the outline, a death, the ending), so ask unless the author already answered it or said "you decide" for planning as a whole.
 
-A) A physical object of power (must be destroyed/protected/delivered)
-B) A person who must be saved/stopped/protected
-C) Knowledge or truth that must be revealed/concealed
-D) A mission or quest that must be completed
-E) A position/role the protagonist must fulfill
-F) Other (describe)
-```
+## Every question, every time
 
-### Q1.2 — The Fire
-```
-**KILN THESIS — Question 2 of 10**
-
-The Fire is your protagonist's internal power that threatens to consume them. What is its nature?
-
-A) A magical ability that corrupts with use
-B) A dark heritage or bloodline awakening
-C) Knowledge/truth that changes how they see reality
-D) A transformation (becoming something other than human)
-E) A connection to a dangerous force/entity
-F) An addiction to power that costs their humanity
-G) Other (describe)
-```
-
-### Q1.3 — Core Bonds Bond
-```
-**KILN THESIS — Question 3 of 10**
-
-Which bond will be the protagonist's anchor—the one that CANNOT break?
-
-A) A romantic love (partner/spouse)
-B) A familial bond (sibling/parent/child)
-C) A sworn friendship (battle-brother/childhood friend)
-D) A mentor-student bond
-E) An unlikely alliance (former enemy)
-F) Other (describe)
-```
-
-### Q1.4 — Shadow Connection
-```
-**KILN THESIS — Question 4 of 10**
-
-What connects protagonist and antagonist as shadows?
-
-A) Same power/gift, different choices
-B) Same mentor/origin, divergent paths
-C) Same trauma/wound, opposite responses
-D) Same goal, incompatible methods
-E) One is what the other could become
-F) Other (describe)
-```
-
-### Q1.5 — The Forging Question
-```
-**KILN THESIS — Question 5 of 10**
-
-What must your protagonist BECOME to complete their quest?
-
-A) A leader who can make terrible sacrifices
-B) A wielder of power who doesn't succumb to it
-C) Someone who can trust/love despite betrayal
-D) A destroyer who preserves their compassion
-E) A savior who accepts they cannot save everyone
-F) Other (describe)
-```
-
-### Q1.6 — Antagonist's Truth
-```
-**KILN THESIS — Question 6 of 10**
-
-What truth does your antagonist see that others deny?
-
-A) "Power is the only reliable protection"
-B) "The current order is irredeemably corrupt"
-C) "Sentiment/love makes you vulnerable"
-D) "The ends justify necessary sacrifices"
-E) "The old ways/powers must return"
-F) "Humanity cannot be trusted with choice"
-G) Other (describe)
-```
-
-### Q1.7 — The Surrender
-```
-**KILN THESIS — Question 7 of 10**
-
-At the Climax, what essential thing must the protagonist willingly surrender?
-
-A) Their power (the Fire itself)
-B) Their certainty/beliefs
-C) Their vengeance/justice
-D) Their role/destiny
-E) Their memory/identity
-F) Their connection to someone they love
-G) Other (describe)
-```
-
-### Q1.8 — Theme
-```
-**KILN THESIS — Question 8 of 10**
-
-What is the moral argument of your story?
-
-A) "Power requires sacrifice, but some sacrifices destroy what you're saving"
-B) "Love is a vulnerability that becomes strength"
-C) "The past cannot be undone, only transcended"
-D) "Mercy to the undeserving enables impossible redemptions"
-E) "Identity is choice, not origin"
-F) Other (describe)
-```
-
-### Q1.9 — Blade's Purpose
-```
-**KILN THESIS — Question 9 of 10**
-
-After the forging, what does the protagonist become?
-
-A) A guardian/protector of what was won
-B) A threshold guardian for future heroes
-C) A healer using their wound to help others
-D) A wanderer carrying wisdom to share
-E) A ruler/leader of the new order
-F) Transcended/departed from mortal concerns
-G) Other (describe)
-```
-
-### Q1.10 — Verification
-```
-**KILN THESIS — Verification**
-
-Your core elements:
-• **Burden:** [answer]
-• **Fire:** [answer]
-• **Core Bond:** [answer]
-• **Shadow:** [answer]
-• **Must Become:** [answer]
-• **Theme:** [answer]
-• **Surrender:** [answer]
-• **Blade's Purpose:** [answer]
-
-A) Confirmed, continue
-B) Adjust [specify element]
-```
+- Three options written from the premise, plus **You decide** (Kiln picks; save it `--by kiln`). The tool adds "Other" for the author's own words.
+- When the author types their own answer, save it word for word with `--words`.
+- At most 4 questions per round, usually 2. Concrete questions before abstract ones.
+- "Not sure yet" is allowed. Leave the variable empty and come back to it after the read-back, or let Kiln fill it and mark it.
 
 ---
 
-## Document 2: Quest Strand Map (7 Questions)
+## Round 1: what the author already knows
 
-### Q2.1 — Burden's Origin
-```
-**QUEST STRAND — Question 1 of 7**
+Ask these first, together, before anything else.
 
-How does the protagonist receive or discover the burden?
+| Variable | Ask in plain words | Saved with | Ask when |
+|---|---|---|---|
+| `project.clearest_scene` | Which scene do you already see most clearly? Describe it however it comes. | `--set clearest_scene` | ask |
+| `project.wanted_ending` | How do you want it to end? What should the last chapters earn? | `--set wanted_ending` | ask |
 
-A) Inherited (death of mentor/relative)
-B) Discovered accidentally
-C) Thrust upon them by events
-D) Chosen/accepted reluctantly
-E) Stolen/taken from another
-F) Other (describe)
-```
+Offer options here only if the premise suggests them; free text is the point. Everything after builds toward this scene and this ending.
 
-### Q2.2 — Why This Protagonist
-```
-**QUEST STRAND — Question 2 of 7**
+## Round 2: taste by example
 
-Why must THIS protagonist carry this burden?
+| Variable | Ask in plain words | Saved with | Ask when |
+|---|---|---|---|
+| `project.loved_book` | Name a book (or show, or film) you'd love this to sit next to, and what you love in it. | `--set loved_book` | ask |
+| `project.avoid_book` | Name one you'd hate it to resemble, and why. | `--set avoid_book` | ask |
 
-A) Only they have the necessary ability
-B) Prophecy/fate has marked them
-C) They're the only one who survived
-D) Their unique position/knowledge is required
-E) The burden chose them
-F) Others have tried and failed
-G) Other (describe)
-```
+Save both in the author's words. The writer and editor read them from the Kiln Thesis.
 
-### Q2.3 — Antagonist's Stake
-```
-**QUEST STRAND — Question 3 of 7**
+## Round 3: shape of the book
 
-Why does the antagonist oppose the quest?
+| Variable | Ask in plain words | Fill from | Options differ in | Ask when |
+|---|---|---|---|---|
+| `project.genre` | What kind of book is this? | Premise, loved book | Genre (pick up to two for a blend) | infer |
+| `project.vibe` | What should reading it feel like? | Premise, both books | Mood: dark, fun, cozy, eerie | infer |
+| `scope.target_length` | How long do you see it? | Genre | Standard (100-150K), Epic (150-250K), Extended or series | ask |
+| `scope.complexity` | Whose eyes do we see it through? | Premise | One narrator, two, or a rotating group | ask |
 
-A) They want the burden for themselves
-B) Completing the quest will destroy them
-C) They believe the quest is wrong/dangerous
-D) Personal vendetta against protagonist
-E) Quest completion ends their power/plan
-F) Other (describe)
-```
-
-### Q2.4 — Quest Escalation
-```
-**QUEST STRAND — Question 4 of 7**
-
-How does the quest expand from personal to world-affecting?
-
-A) Personal mission reveals larger conspiracy
-B) Small problem is symptom of cosmic threat
-C) Success/failure affects everyone protagonist loves
-D) Protagonist becomes symbol others follow
-E) The burden's true nature is revealed
-F) Other (describe)
-```
-
-### Q2.5 — Impossible Requirement
-```
-**QUEST STRAND — Question 5 of 7**
-
-What makes the quest seem impossible?
-
-A) Physical location is unreachable
-B) Required sacrifice seems too great
-C) The enemy is too powerful
-D) Time is running out
-E) Required knowledge is lost/forbidden
-F) Previous attempts have always failed
-G) Other (describe)
-```
-
-### Q2.6 — Resolution Method
-```
-**QUEST STRAND — Question 6 of 7**
-
-How is the burden ultimately resolved?
-
-A) Destroyed at great cost
-B) Transformed into something new
-C) Passed to worthy successor
-D) Returned to its origin
-E) Merged with protagonist
-F) Used to seal/imprison the threat
-G) Other (describe)
-```
-
-### Q2.7 — Verification
-```
-**QUEST STRAND — Verification**
-
-Quest arc:
-• **Origin:** Protagonist receives burden through [method]
-• **Why Them:** [reason]
-• **Escalation:** Quest expands because [reason]
-• **Impossible:** [obstacle]
-• **Resolution:** Burden is [outcome]
-
-A) Confirmed
-B) Adjust something
-```
+Genre and vibe are saved with `--set`; length and complexity with `--scope`. The phase 1 section of `SKILL.md` has the exact commands.
 
 ---
 
-## Document 3: Fire Strand Map (7 Questions)
+## The thesis (`doc1_kiln_thesis`)
 
-### Q3.1 — Fire Manifestation
-```
-**FIRE STRAND — Question 1 of 7**
+| Variable | Ask in plain words | Fill from | Options differ in | Ask when |
+|---|---|---|---|---|
+| `thesis.burden_type` | By the end, what does [Name] have to do, get, protect or stop? | Premise, wanted ending | What the goal is: a thing, a person, a truth, a role | ask |
+| `thesis.fire_type` | What is [Name] afraid of using, the power or pull inside her that could ruin her? | Premise, genre | Where the danger lives: a gift, a bloodline, knowledge, a change in her | infer |
+| `thesis.core_bond_type` | Who is the one person [Name] can't lose? | Premise, clearest scene | The kind of tie: love, family, friend, teacher, former enemy | infer |
+| `thesis.shadow_connection` | How is [Villain] a version of [Name]? | Premise | What they share: a power, a teacher, a wound, a goal | infer |
+| `thesis.forging_become` | Who does [Name] have to become to win? | Wanted ending, fire_type | The change: leader, master of her power, someone who trusts again | infer |
+| `thesis.shadow_represents` | What must [Name] not turn into on the way? | shadow_connection, forging_become | The failure: [Villain]'s path, a tyrant, someone hollow | infer |
+| `thesis.antagonist_truth` | What does [Villain] believe that's partly right? | shadow_connection, premise | Their argument, written as one line [Villain] would say | infer |
+| `thesis.surrender_type` | At the end, what does [Name] give up to win? | Wanted ending, fire_type, core_bond_type | What's lost: the power, a belief, revenge, a role, a person | ask |
+| `thesis.theme` | What is the book arguing? | All thesis answers above | Three one-line arguments drawn from her change and her loss | infer, ask last |
+| `thesis.blade_purpose` | After it's over, who is [Name] and what does she do with what she learned? | Wanted ending, surrender_type | Where she ends: guarding, teaching, healing, leading, gone | infer |
 
-How does the Fire first manifest?
+## The goal's path (`doc2_quest_strand`)
 
-A) Explosive/uncontrolled in crisis
-B) Gradual awakening over time
-C) Triggered by external catalyst
-D) Always present but suppressed
-E) Inherited/transferred from another
-F) Other (describe)
-```
+| Variable | Ask in plain words | Fill from | Options differ in | Ask when |
+|---|---|---|---|---|
+| `quest.burden_origin` | How does [Name] end up with this? | Premise, clearest scene | How willing she was | infer |
+| `quest.why_protagonist` | Why does it have to be [Name] and not someone else? | Premise, fire_type | What only she has: a power, a position, survival, a choice | infer |
+| `quest.antagonist_stake` | Why does [Villain] want to stop her? | antagonist_truth | What [Villain] loses if she wins | infer |
+| `quest.quest_escalation` | How does it grow from [Name]'s problem into everyone's? | Premise, world | What widens it: a conspiracy, a bigger threat, people following her | infer |
+| `quest.impossible_requirement` | What makes it look impossible? | Premise, world | The obstacle: place, price, enemy, time, lost knowledge | infer |
+| `quest.resolution_method` | When it's done, what has happened to the goal? | Wanted ending, surrender_type | Destroyed, changed, handed on, returned, sealed | infer |
 
-### Q3.2 — The Danger
-```
-**FIRE STRAND — Question 2 of 7**
+## Her power or pull (`doc3_fire_strand`)
 
-What happens if the Fire is NOT mastered?
+| Variable | Ask in plain words | Fill from | Options differ in | Ask when |
+|---|---|---|---|---|
+| `fire.fire_manifestation` | How does it first show itself? | Clearest scene, fire_type | All at once in a crisis, slowly, set off by something, always there but hidden | infer |
+| `fire.fire_danger` | What happens if [Name] loses control of it? | fire_type, shadow_represents | Who pays: her mind, her body, the people near her | infer |
+| `fire.cost_of_use` | What does it cost her each time she uses it? (Her personal price; the world's rules come later.) | fire_type, genre | Body, feelings, memory, attention from enemies | infer |
+| `fire.mastery_path` | What does [Name] have to accept about herself to control it? | forging_become, lie | The inner truth she's avoiding | infer |
+| `fire.hardening_line` | Partway through, what line does she cross that she swore she wouldn't? | fire_danger, core_bond_type | Who it hurts: strangers, allies, someone she loves | infer |
+| `fire.mastery_method` | What event finally lets her control it? | mastery_path, wanted ending | What brings it: nearly dying, help from someone unlikely, protecting someone, understanding [Villain] | infer |
 
-A) Madness/loss of self
-B) Physical transformation/corruption
-C) Harm to those they love
-D) Becoming the new antagonist
-E) Death/consumption by power
-F) Loss of humanity/morality
-G) Other (describe)
-```
+## The people around her (`doc4_bonds_strand`)
 
-### Q3.3 — Cost of Use
-```
-**FIRE STRAND — Question 3 of 7**
+| Variable | Ask in plain words | Fill from | Options differ in | Ask when |
+|---|---|---|---|---|
+| `bonds.faithful_companion` | Who stays with [Name] when she can't go on? | Clearest scene, characters named so far | Who: an old friend, a guard, an unlikely ally, family | infer |
+| `bonds.sacrifice_character` | Does someone close to her die or leave for good? If so, who? | surrender_type, characters named so far | Yes and who, or nobody | ask |
+| `bonds.betrayal_source` | Which relationship breaks under the pressure? | core_bond_type, hardening_line | Which tie and what breaks it | infer |
+| `bonds.bonds_expansion` | Who joins her side in the second half? | World, quest_escalation | Who: people with power, fighters, specialists, ordinary people, defectors | infer |
+| `bonds.bond_that_saves` | In her worst moment, who pulls her back? | core_bond_type, faithful_companion | Characters already named | infer |
+| `bonds.bonds_fate` | Where do these people end up after the ending? | Wanted ending, blade_purpose | Together, scattered, some of each | infer |
 
-What is the ongoing price of using the Fire?
+## The five turning points (`doc5_firing_points`)
 
-A) Physical toll (pain/exhaustion/aging)
-B) Emotional numbing/hardening
-C) Memory/identity erosion
-D) Drawing enemy attention
-E) Harming others inadvertently
-F) Shortened lifespan
-G) Other (describe)
-```
+Ask these four for each point. In questions call them by what happens, not by number:
 
-### Q3.4 — Mastery Path
-```
-**FIRE STRAND — Question 4 of 7**
+| Point | Plain name |
+|---|---|
+| `fp0_spark` | the event that ends [Name]'s normal life |
+| `fp1_first` | the first real test, which she isn't ready for |
+| `fp2_second` | the midpoint failure, caused by how she has changed |
+| `fp3_third` | the darkest point, just before the final push |
+| `climax` | the final choice |
 
-What does mastery require?
+| Variable | Ask in plain words | Fill from | Options differ in | Ask when |
+|---|---|---|---|---|
+| `turns.<point>.quest_crisis` | At [point], what goes wrong with the goal? | The quest answers, the turning point before | The setback | infer |
+| `turns.<point>.fire_crisis` | At [point], what goes wrong with her power or pull? | The fire answers | The danger | infer |
+| `turns.<point>.bonds_crisis` | At [point], what happens between her and the people she loves? | The bonds answers | Who is strained or lost | infer |
+| `turns.<point>.sacrifice` | To get through [point], what does she let slip? | The three crises above | The goal, her control, or a person | infer |
 
-A) Accepting a painful truth about themselves
-B) Forming a specific bond/connection
-C) Surrendering the desire for the power
-D) Integration of opposing aspects
-E) Teaching/passing on the power
-F) Sacrifice of something precious
-G) Other (describe)
-```
+That is 20 variables. The climax ones follow from `thesis.surrender_type` and `project.wanted_ending`; never contradict them.
 
-### Q3.5 — Hardening Phase
-```
-**FIRE STRAND — Question 5 of 7**
+## The antagonist (`doc6_shadow`)
 
-In Movement III, what line does the protagonist cross?
+| Variable | Ask in plain words | Fill from | Options differ in | Ask when |
+|---|---|---|---|---|
+| `shadow.origin_parallel` | What do [Name] and [Villain] share in their past? (The history; `thesis.shadow_connection` is what it means.) | shadow_connection | Home, teacher, power, a shared loss, the same first goal | infer |
+| `shadow.divergence` | What moment sent them different ways? | origin_parallel, antagonist_truth | The choice each made | infer |
+| `shadow.antagonist_want` | What does [Villain] think they're fighting for? | antagonist_truth | Protecting someone, justice, a better order, getting something back | infer |
+| `shadow.compelling_offer` | Late in the book, what does [Villain] offer her? | antagonist_want, core_bond_type | An alliance, shared power, safety for someone she loves | infer |
+| `shadow.why_tempting` | Why would she almost say yes? | compelling_offer, fire_danger | What she'd gain | infer |
+| `shadow.hidden_cost` | What would saying yes cost her? | shadow_represents | What she'd lose | infer |
+| `shadow.defeat_method` | How is [Villain] beaten? | Wanted ending, surrender_type | By her choice, by an old mercy coming back, by their own belief | infer |
+| `shadow.antagonist_end` | What happens to [Villain] after? | defeat_method, vibe | Dies, redeemed, locked away, escapes, spared | infer |
 
-A) Sacrificing innocents for the mission
-B) Using power on allies
-C) Killing when mercy was possible
-D) Lying to/manipulating those they love
-E) Making deals with dark forces
-F) Other (describe)
-```
+## The protagonist (`doc7_cast_bible.protagonist`)
 
-### Q3.6 — Mastery Moment
-```
-**FIRE STRAND — Question 6 of 7**
+| Variable | Ask in plain words | Fill from | Options differ in | Ask when |
+|---|---|---|---|---|
+| `cast.protagonist.unlit_state` | Who is [Name] when the book opens? | Premise, clearest scene | Restless, content, withdrawn, blocked | infer |
+| `cast.protagonist.wound` | What still hurts from before the book starts? | Premise | A loss, a failure, a betrayal, guilt | infer |
+| `cast.protagonist.lie` | What does [Name] believe about herself that isn't true? | wound, mastery_path | The belief, as one line she'd say | infer |
 
-How does the protagonist achieve mastery (Movement IV)?
+Then ask once: "Is there anyone else you already see clearly? Tell me about them." Save each character the author describes (`doc7_cast_bible.<name>`), in their words.
 
-A) Near-death experience/transformation
-B) Guidance from unexpected source
-C) Protecting someone they love
-D) Understanding the antagonist
-E) Acceptance/surrender rather than control
-F) Other (describe)
-```
+## The mercies (`doc8_mercy_ledger`)
 
-### Q3.7 — Verification
-```
-**FIRE STRAND — Verification**
+Four times, `mercy_1` to `mercy_4`, spread across the book. 16 variables.
 
-Fire arc:
-• **Awakening:** Through [method]
-• **Danger:** Without mastery, [consequence]
-• **Cost:** Each use costs [price]
-• **Hardening:** Crosses line when [action]
-• **Mastery:** Achieved through [method]
+| Variable | Ask in plain words | Fill from | Options differ in | Ask when |
+|---|---|---|---|---|
+| `mercy.<n>.recipient` | Who does [Name] spare or help when she didn't have to? | Characters, turning points | An enemy, a traitor, a monster, a rival | infer |
+| `mercy.<n>.act` | What exactly does she do for them? | recipient | Spares, forgives, helps, tells the truth | infer |
+| `mercy.<n>.cost` | What does it cost her right away? | act, the nearest turning point | Ground lost, time, an ally in danger, her friends' trust | infer |
+| `mercy.<n>.payoff` | How does it come back to help her later? | defeat_method, the turning points | Information, an ally at the right moment, a defection, a way in | infer |
 
-A) Confirmed
-B) Adjust something
-```
+## The world (`doc9_world_bible`)
 
----
-
-## Document 4: Bonds Strand Map (7 Questions)
-
-### Q4.1 — Faithful Companion
-```
-**BONDS — Question 1 of 7**
-
-Who is the Faithful—the one who carries the protagonist when they can't continue?
-
-A) Childhood friend who chose to follow
-B) Sworn protector/bodyguard
-C) Unlikely ally who becomes devoted
-D) Family member who won't abandon them
-E) Creature/companion bonded to them
-F) Other (describe)
-```
-
-### Q4.2 — The Sacrifice
-```
-**BONDS — Question 2 of 7**
-
-Who dies heroically, modeling the surrender the protagonist must make?
-
-A) The mentor/guide figure
-B) The faithful companion
-C) A reformed enemy
-D) A family member
-E) A new ally who proves their worth
-F) Other (describe)
-```
-
-### Q4.3 — Betrayal Source
-```
-**BONDS — Question 3 of 7**
-
-Which relationship strains to breaking?
-
-A) Romantic (through secrets/distance)
-B) Friendship (through impossible choices)
-C) Family (through conflicting loyalties)
-D) Mentor (through disillusionment)
-E) Alliance (through competing goals)
-F) Other (describe)
-```
-
-### Q4.4 — Expansion
-```
-**BONDS — Question 4 of 7**
-
-What types of allies join in Movement III?
-
-A) Political figures with their own agendas
-B) Military/warrior forces
-C) Magical/specialized practitioners
-D) Common people inspired by the cause
-E) Former enemies who defect
-F) Other (describe)
-```
-
-### Q4.5 — Bond That Saves
-```
-**BONDS — Question 5 of 7**
-
-Which relationship anchors the protagonist in their darkest moment?
-
-A) The core bond from Document 1
-B) The faithful companion
-C) An unexpected connection
-D) A bond thought to be broken
-E) Other (describe)
-```
-
-### Q4.6 — Bonds Fate
-```
-**BONDS — Question 6 of 7**
-
-After the Climax, what becomes of the bonds?
-
-A) Dispersed to rebuild the world
-B) Staying together in new roles
-C) Some depart, some remain
-D) New relationships replacing losses
-E) Other (describe)
-```
-
-### Q4.7 — Verification
-```
-**BONDS — Verification**
-
-Bonds:
-• **Core Bond:** [from Doc 1]
-• **Faithful:** [character]
-• **Sacrifice:** [who dies]
-• **Strain:** [which bond]
-• **Anchor:** [what saves them]
-
-A) Confirmed
-B) Adjust something
-```
+| Variable | Ask in plain words | Fill from | Options differ in | Ask when |
+|---|---|---|---|---|
+| `world.world_wound` | What's broken in the world that the story fixes or ends? | Premise, quest_escalation | Something returning, something failing, something ending | infer |
+| `world.power_source` | Where does power come from here? (Magic, or money, family, status.) | Genre, fire_type | Blood, outside forces, study, gods, nature, machines | infer |
+| `world.power_limitations` | What rules or limits apply to everyone who uses it? | power_source | Price, scarcity, narrowness, conditions | infer |
+| `world.previous_wielders` | What happened to the last people who had it? | fire_danger | All fell, one succeeded, sealed away, caused this | infer |
+| `world.key_locations` | Which four or five places does the story need? | Clearest scene, turning points | Places already named in the premise and answers | infer |
+| `world.world_mirror` | Does the world change with [Name]? How? | fire_type, vibe | Weather, land, people, nothing at all | infer |
+| `world.cultures` | Which groups or peoples matter to the plot? | Premise, bonds_expansion | One, two in conflict, many | infer |
+| `world.history` | What from the past still shapes the present? | previous_wielders, world_wound | A war, a lost age, a cycle, a hidden truth | infer |
 
 ---
 
-## Document 5: Firing Point Blueprints (20 Questions)
+## The read-back
 
-### For Each Firing Point (×5):
+There are no per-document check questions. When every variable has an answer (or the author has left it open), show one read-back:
 
-**FP[X] — Quest Crisis**
-```
-**FIRING POINT [X] — Quest Crisis**
-
-At this point, what Quest crisis demands attention?
-
-[Options specific to story stage]
+```bash
+python scripts/load_state.py "<project_path>" --readback
 ```
 
-**FP[X] — Fire Crisis**
-```
-**FIRING POINT [X] — Fire Crisis**
-
-At this point, what Fire crisis threatens?
-
-[Options specific to story stage]
-```
-
-**FP[X] — Bonds Crisis**
-```
-**FIRING POINT [X] — Bonds Crisis**
-
-At this point, what Bonds crisis emerges?
-
-[Options specific to story stage]
-```
-
-**FP[X] — Sacrifice**
-```
-**FIRING POINT [X] — The Sacrifice**
-
-Which strand is sacrificed to resolve this crisis?
-
-A) Quest progress (delay/setback in mission)
-B) Fire control (risk/damage from power)
-C) Bonds bond (strain/loss of relationship)
-```
-
-### Specific Firing Point Questions
-
-**FP0 — Spark:**
-- What destroys the ordinary world?
-- What makes return impossible?
-
-**FP1 — First Firing:**
-- What is the first impossible choice?
-- Who/what is lost because protagonist wasn't ready?
-
-**FP2 — Second Firing:**
-- How has hardening created this crisis?
-- What betrayal or failure occurs?
-
-**FP3 — Third Firing:**
-- Who dies to enable continuation?
-- What must be surrendered before final push?
-
-**Climax — Willed Surrender:**
-- What essential thing is given up?
-- How does this enable victory?
-
----
-
-## Document 6: Shadow Profile (9 Questions)
-
-### Q6.1 — Origin Parallel
-```
-**SHADOW — Question 1 of 9**
-
-What parallels exist between protagonist and antagonist?
-
-A) Same homeland/community
-B) Same mentor/teacher
-C) Same source of power
-D) Same traumatic experience
-E) Same original goal
-F) Other (describe)
-```
-
-### Q6.2 — The Divergence
-```
-**SHADOW — Question 2 of 9**
-
-What moment caused their paths to diverge?
-
-A) Responded to betrayal with vengeance vs. forgiveness
-B) Chose power over love
-C) Refused to sacrifice vs. sacrificed too much
-D) Lost faith vs. maintained hope
-E) Succeeded where protagonist failed (or vice versa)
-F) Other (describe)
-```
-
-### Q6.3 — Antagonist's Want
-```
-**SHADOW — Question 3 of 9**
-
-What does the antagonist believe they're fighting FOR?
-
-A) Protection of something they love
-B) Justice for past wrongs
-C) A new order they believe is better
-D) Salvation (of self/world/group)
-E) Restoration of something lost
-F) Other (describe)
-```
-
-### Q6.4 — Compelling Offer
-```
-**SHADOW — Question 4 of 9**
-
-At Beat 26, what alternative will the antagonist propose?
-
-A) Alliance against greater threat
-B) Sharing of power/knowledge
-C) Succession (protagonist as heir)
-D) Compromise (partial victory for both)
-E) Protection for protagonist's loved ones
-F) Other (describe)
-```
-
-### Q6.5 — Why Tempting
-```
-**SHADOW — Question 5 of 9**
-
-Why would accepting be genuinely tempting?
-
-A) End to the fighting/suffering
-B) Power to protect everyone
-C) Knowledge/answers they seek
-D) Safety for someone they love
-E) An easier path to their goal
-F) Other (describe)
-```
-
-### Q6.6 — Hidden Cost
-```
-**SHADOW — Question 6 of 9**
-
-What would accepting cost?
-
-A) Corruption/loss of control over power
-B) Abandonment of principles
-C) Betrayal of key relationship
-D) Becoming what they fought against
-E) Loss of identity/self
-F) Other (describe)
-```
-
-### Q6.7 — Defeat Method
-```
-**SHADOW — Question 7 of 9**
-
-How is the antagonist ultimately defeated?
-
-A) Through protagonist's choices, not power
-B) Mercy returning as unexpected aid
-C) Own philosophy turned against them
-D) Redemption/sacrifice at last moment
-E) Protagonist answers argument through action
-F) Other (describe)
-```
-
-### Q6.8 — Antagonist's End
-```
-**SHADOW — Question 8 of 9**
-
-What happens to the antagonist?
-
-A) Death (earned/tragic)
-B) Redemption (partial or full)
-C) Imprisonment/sealing
-D) Escape (for future conflict)
-E) Transcendence/transformation
-F) Mercy shown (survival through protagonist's choice)
-G) Other (describe)
-```
-
-### Q6.9 — Verification
-```
-**SHADOW — Verification**
-
-Antagonist:
-• **Parallel:** [connection]
-• **Divergence:** [moment]
-• **Truth:** [philosophy]
-• **Offer:** [alternative]
-• **Defeat:** [method]
-• **End:** [fate]
-
-A) Confirmed
-B) Adjust something
-```
-
----
-
-## Document 7: Cast Bible (12 Questions)
-
-### Protagonist Profile
-```
-**CAST BIBLE — Protagonist**
-
-**The Unlit State:** Who are they before Spark?
-A) Restless but trapped
-B) Content but unfulfilled
-C) Wounded and withdrawn
-D) Ambitious but blocked
-E) Other (describe)
-
-**The Wound:** What haunts them from before the story?
-A) Loss of a loved one
-B) A failure or mistake
-C) Betrayal by someone trusted
-D) Guilt for past action
-E) Inherited trauma
-F) Other (describe)
-
-**The Lie:** What do they believe about themselves that's false?
-A) "I am not worthy"
-B) "I am better off alone"
-C) "I cannot be trusted with power"
-D) "Love makes me weak"
-E) "My past defines me"
-F) Other (describe)
-```
-
-### For Each Key Character
-
-Ask about:
-- Basic concept/role
-- Relationship to protagonist
-- Their own arc/change
-- Key scenes they appear in
-- How they contribute to strand progression
-
----
-
-## Document 8: Mercy Ledger (16 Questions)
-
-### For Each of 4 Mercies:
-
-**Mercy [X] — Recipient**
-```
-**MERCY [X] — Question 1 of 4**
-
-Who receives this mercy?
-
-A) Enemy combatant who surrenders
-B) Spy/traitor who repents
-C) Monster showing unexpected humanity
-D) Rival who asks for help
-E) Someone whose crime is understandable
-F) Other (describe)
-```
-
-**Mercy [X] — Act**
-```
-**MERCY [X] — Question 2 of 4**
-
-What is the merciful act?
-
-A) Sparing life
-B) Giving second chance
-C) Sharing resources/aid
-D) Revealing truth
-E) Forgiveness
-F) Other (describe)
-```
-
-**Mercy [X] — Cost**
-```
-**MERCY [X] — Question 3 of 4**
-
-What does it cost immediately?
-
-A) Strategic disadvantage
-B) Time/resources
-C) Companion endangered
-D) Criticism from allies
-E) Personal risk
-F) Other (describe)
-```
-
-**Mercy [X] — Payoff**
-```
-**MERCY [X] — Question 4 of 4**
-
-How does it pay off later?
-
-A) Intelligence/information provided
-B) Ally in unexpected moment
-C) Enemy defection at crucial time
-D) Resource/access gained
-E) Enables Unexpected Agents (Beat 31)
-F) Other (describe)
-```
-
----
-
-## Document 9: World Bible (9 Questions)
-
-### Q9.1 — World's Wound
-```
-**WORLD BIBLE — Question 1 of 9**
-
-What cosmic problem does the Quest address?
-
-A) Ancient evil awakening/returning
-B) Balance of forces disrupted
-C) Source of power failing/corrupted
-D) World literally dying/ending
-E) Old order collapsing
-F) Other (describe)
-```
-
-### Q9.2 — Power Source
-```
-**WORLD BIBLE — Question 2 of 9**
-
-What is the source of power in this world?
-
-A) Innate magical bloodlines
-B) External forces channeled
-C) Learned/studied discipline
-D) Divine/entity-granted
-E) Natural world connection
-F) Technological/artificed
-G) Other (describe)
-```
-
-### Q9.3 — Power Limitations
-```
-**WORLD BIBLE — Question 3 of 9**
-
-What limitations create tension?
-
-A) Physical cost (exhaustion/pain)
-B) Scarcity (limited uses/sources)
-C) Specificity (narrow applications)
-D) Corruption risk
-E) Required conditions
-F) Other (describe)
-```
-
-### Q9.4 — Previous Wielders
-```
-**WORLD BIBLE — Question 4 of 9**
-
-What happened to previous power wielders?
-
-A) All succumbed to corruption
-B) One succeeded; others failed
-C) Power destroyed them
-D) Sealed away after misuse
-E) Created the current problem
-F) Other (describe)
-```
-
-### Q9.5 — Key Locations
-```
-**WORLD BIBLE — Question 5 of 9**
-
-Which locations do you need? (Select 4-5)
-
-A) The Ordinary World (home)
-B) The Threshold (point of no return)
-C) The Sanctuary (place of teaching)
-D) The Corrupted Institution
-E) The Gathering Place (before finale)
-F) The Dark Heart (final confrontation)
-G) The Return (what remains)
-H) Other (describe)
-```
-
-### Q9.6 — World-Protagonist Mirror
-```
-**WORLD BIBLE — Question 6 of 9**
-
-How does the world reflect the protagonist's state?
-
-A) Weather/nature responds to their power
-B) Land heals/sickens with their choices
-C) Magic strengthens/weakens with them
-D) People respond unconsciously
-E) Symbolic locations change
-F) Other (describe)
-```
-
-### Q9.7 — Cultures
-```
-**WORLD BIBLE — Question 7 of 9**
-
-How many distinct cultures are relevant?
-
-A) One primary culture (focused story)
-B) Two cultures in conflict
-C) Three+ cultures (complex political landscape)
-D) Many cultures (epic scope)
-```
-
-### Q9.8 — History
-```
-**WORLD BIBLE — Question 8 of 9**
-
-How does history affect the present story?
-
-A) Ancient war/conflict still echoing
-B) Lost golden age to be restored
-C) Cycle repeating
-D) Prophecy from the past
-E) Hidden truth about origins
-F) Other (describe)
-```
-
-### Q9.9 — Verification
-```
-**WORLD BIBLE — Verification**
-
-World:
-• **Wound:** [cosmic problem]
-• **Power Source:** [type]
-• **Limitations:** [constraints]
-• **Locations:** [list]
-• **Mirror:** [how world reflects protagonist]
-
-A) Confirmed
-B) Adjust something
-```
+Show it grouped by document, in plain words, with Kiln's choices marked. Ask one question: approve it all, or name what to change. Reopen only the variables the author names, then mark the documents complete.

@@ -43,8 +43,9 @@ Before editing can begin, gather:
 1. **Draft Chapter(s)** (required) — The kiln-writer output to edit
 2. **Chapter Outline** (recommended) — For developmental editing verification
 3. **Style Profile** (recommended) — For voice consistency checking
-4. **Story Bible** (as needed) — For continuity verification
-5. **Review Reports** (if available) — From bi-chapter review agents
+4. **Taste** (recommended) — The book the author loves and the one it must not resemble, from the Kiln Thesis "Genre and Vibe" section. Line edits move toward the first and away from the second; quote the author's words when a fix depends on them.
+5. **Story Bible** (as needed) — For continuity verification
+6. **Review Reports** (if available) — From bi-chapter review agents
 
 ## Workflow
 

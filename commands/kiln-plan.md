@@ -14,7 +14,7 @@ Start or continue planning a novel using the Kiln Structure.
 
 1. **Invoke the `kiln:kiln-planner` skill** using the Skill tool
 2. The skill will guide you through the complete planning workflow
-3. Follow the skill's questioning protocol with multi-choice questions
+3. Follow the skill's questioning protocol: ask what the author already knows, fill the rest, ask only where it matters
 
 ## Usage
 
@@ -24,7 +24,7 @@ Start or continue planning a novel using the Kiln Structure.
 ## What This Does
 
 1. Activates the kiln-planner skill (you must follow its instructions)
-2. Guides you through interactive questions for all three strands (Quest, Fire, Bonds)
+2. Asks the scene you see most clearly, the ending you want, and two books for taste, then fills about 90 planning variables, asking you only where it matters (or ask me everything, if you prefer)
 3. Generates 7 comprehensive planning documents:
    - Kiln Thesis (philosophical core)
    - Strand Maps (3 separate arc maps)

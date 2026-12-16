@@ -1,24 +1,34 @@
-# Question to State Key Mapping
+# Variable to State Key Mapping
 
-Use this mapping to save answers to the correct state keys after each AskUserQuestion response.
+Every planning variable in `question-sequences.md` and the command that saves it. Save each answer the moment it's set, whether the author gave it or Kiln filled it in.
 
-## How to Use
-
-After receiving an answer from AskUserQuestion:
-1. Find the question header in the table below
-2. Use the corresponding Document and State Key
-3. Run the save command with **5 parameters** (full context):
+## How to save
 
 ```bash
-python scripts/save_state.py <project_path> --answer <document> <state_key> "<question_text>" "<answer>" "<description>"
+python scripts/save_state.py <project_path> --answer <document> <state_key> "<question_text>" "<answer>" "<description>" [--by kiln] [--words "<author's exact words>"]
 ```
 
-**Parameters:**
-- `document` - Document key from table below
-- `state_key` - State key from table below
-- `question_text` - The full question you asked
-- `answer` - The option label the user selected
-- `description` - The description of the selected option
+- `question_text`: the question as you asked it (or would have asked it, when Kiln filled it in).
+- `answer` and `description`: the option label and its line.
+- `--by kiln`: Kiln inferred it, or the author said "you decide". Leave it off when the author chose.
+- `--words`: whatever the author typed, word for word. The planning documents show these words in place of the option label.
+
+Saving a variable again replaces it. That is how the author reopens one.
+
+Project-level answers use `--set`:
+
+| Variable | Save Command |
+|---|---|
+| `project.clearest_scene` | `--set clearest_scene "<their words>"` |
+| `project.wanted_ending` | `--set wanted_ending "<their words>"` |
+| `project.loved_book` | `--set loved_book "<their words>"` |
+| `project.avoid_book` | `--set avoid_book "<their words>"` |
+| `project.genre` | `--set genre "<their words>"` |
+| `project.vibe` | `--set vibe "<their words>"` |
+| `project.question_mode` | `--set question_mode full` (or `infer`, the default) |
+| `scope.target_length`, `scope.complexity` | `--scope <standard|epic|extended> <single|dual|ensemble>` |
+
+After the read-back is approved, mark each document done with `--complete <n>`.
 
 ---
 
@@ -26,19 +36,18 @@ python scripts/save_state.py <project_path> --answer <document> <state_key> "<qu
 
 **Document key:** `doc1_kiln_thesis`
 
-| Question # | Header | State Key | Save Command |
-|------------|--------|-----------|--------------|
-| Q1.1 | Burden | `burden_type` | `--answer doc1_kiln_thesis burden_type` |
-| Q1.2 | Fire | `fire_type` | `--answer doc1_kiln_thesis fire_type` |
-| Q1.3 | Core Bond | `core_bond_type` | `--answer doc1_kiln_thesis core_bond_type` |
-| Q1.4 | Shadow | `shadow_connection` | `--answer doc1_kiln_thesis shadow_connection` |
-| Q1.5 | Forging | `forging_become` | `--answer doc1_kiln_thesis forging_become` |
-| Q1.5b | Shadow Represents | `shadow_represents` | `--answer doc1_kiln_thesis shadow_represents` |
-| Q1.6 | Antagonist Truth | `antagonist_truth` | `--answer doc1_kiln_thesis antagonist_truth` |
-| Q1.7 | Surrender | `surrender_type` | `--answer doc1_kiln_thesis surrender_type` |
-| Q1.8 | Theme | `theme` | `--answer doc1_kiln_thesis theme` |
-| Q1.9 | Blade Purpose | `blade_purpose` | `--answer doc1_kiln_thesis blade_purpose` |
-| Q1.10 | Verification | *(no save - confirmation only)* | `--complete 1` after confirmed |
+| Variable | State Key | Save Command |
+|---|---|---|
+| `thesis.burden_type` | `burden_type` | `--answer doc1_kiln_thesis burden_type` |
+| `thesis.fire_type` | `fire_type` | `--answer doc1_kiln_thesis fire_type` |
+| `thesis.core_bond_type` | `core_bond_type` | `--answer doc1_kiln_thesis core_bond_type` |
+| `thesis.shadow_connection` | `shadow_connection` | `--answer doc1_kiln_thesis shadow_connection` |
+| `thesis.forging_become` | `forging_become` | `--answer doc1_kiln_thesis forging_become` |
+| `thesis.shadow_represents` | `shadow_represents` | `--answer doc1_kiln_thesis shadow_represents` |
+| `thesis.antagonist_truth` | `antagonist_truth` | `--answer doc1_kiln_thesis antagonist_truth` |
+| `thesis.surrender_type` | `surrender_type` | `--answer doc1_kiln_thesis surrender_type` |
+| `thesis.theme` | `theme` | `--answer doc1_kiln_thesis theme` |
+| `thesis.blade_purpose` | `blade_purpose` | `--answer doc1_kiln_thesis blade_purpose` |
 
 ---
 
@@ -46,15 +55,14 @@ python scripts/save_state.py <project_path> --answer <document> <state_key> "<qu
 
 **Document key:** `doc2_quest_strand`
 
-| Question # | Header | State Key | Save Command |
-|------------|--------|-----------|--------------|
-| Q2.1 | Burden Origin | `burden_origin` | `--answer doc2_quest_strand burden_origin` |
-| Q2.2 | Why Protagonist | `why_protagonist` | `--answer doc2_quest_strand why_protagonist` |
-| Q2.3 | Antagonist Stake | `antagonist_stake` | `--answer doc2_quest_strand antagonist_stake` |
-| Q2.4 | Quest Escalation | `quest_escalation` | `--answer doc2_quest_strand quest_escalation` |
-| Q2.5 | Impossible | `impossible_requirement` | `--answer doc2_quest_strand impossible_requirement` |
-| Q2.6 | Resolution | `resolution_method` | `--answer doc2_quest_strand resolution_method` |
-| Q2.7 | Verification | *(no save - confirmation only)* | `--complete 2` after confirmed |
+| Variable | State Key | Save Command |
+|---|---|---|
+| `quest.burden_origin` | `burden_origin` | `--answer doc2_quest_strand burden_origin` |
+| `quest.why_protagonist` | `why_protagonist` | `--answer doc2_quest_strand why_protagonist` |
+| `quest.antagonist_stake` | `antagonist_stake` | `--answer doc2_quest_strand antagonist_stake` |
+| `quest.quest_escalation` | `quest_escalation` | `--answer doc2_quest_strand quest_escalation` |
+| `quest.impossible_requirement` | `impossible_requirement` | `--answer doc2_quest_strand impossible_requirement` |
+| `quest.resolution_method` | `resolution_method` | `--answer doc2_quest_strand resolution_method` |
 
 ---
 
@@ -62,15 +70,14 @@ python scripts/save_state.py <project_path> --answer <document> <state_key> "<qu
 
 **Document key:** `doc3_fire_strand`
 
-| Question # | Header | State Key | Save Command |
-|------------|--------|-----------|--------------|
-| Q3.1 | Manifestation | `fire_manifestation` | `--answer doc3_fire_strand fire_manifestation` |
-| Q3.2 | Danger | `fire_danger` | `--answer doc3_fire_strand fire_danger` |
-| Q3.3 | Cost | `cost_of_use` | `--answer doc3_fire_strand cost_of_use` |
-| Q3.4 | Mastery Path | `mastery_path` | `--answer doc3_fire_strand mastery_path` |
-| Q3.5 | Hardening | `hardening_line` | `--answer doc3_fire_strand hardening_line` |
-| Q3.6 | Mastery Moment | `mastery_method` | `--answer doc3_fire_strand mastery_method` |
-| Q3.7 | Verification | *(no save - confirmation only)* | `--complete 3` after confirmed |
+| Variable | State Key | Save Command |
+|---|---|---|
+| `fire.fire_manifestation` | `fire_manifestation` | `--answer doc3_fire_strand fire_manifestation` |
+| `fire.fire_danger` | `fire_danger` | `--answer doc3_fire_strand fire_danger` |
+| `fire.cost_of_use` | `cost_of_use` | `--answer doc3_fire_strand cost_of_use` |
+| `fire.mastery_path` | `mastery_path` | `--answer doc3_fire_strand mastery_path` |
+| `fire.hardening_line` | `hardening_line` | `--answer doc3_fire_strand hardening_line` |
+| `fire.mastery_method` | `mastery_method` | `--answer doc3_fire_strand mastery_method` |
 
 ---
 
@@ -78,76 +85,75 @@ python scripts/save_state.py <project_path> --answer <document> <state_key> "<qu
 
 **Document key:** `doc4_bonds_strand`
 
-| Question # | Header | State Key | Save Command |
-|------------|--------|-----------|--------------|
-| Q4.1 | Faithful | `faithful_companion` | `--answer doc4_bonds_strand faithful_companion` |
-| Q4.2 | Sacrifice | `sacrifice_character` | `--answer doc4_bonds_strand sacrifice_character` |
-| Q4.3 | Betrayal | `betrayal_source` | `--answer doc4_bonds_strand betrayal_source` |
-| Q4.4 | Expansion | `bonds_expansion` | `--answer doc4_bonds_strand bonds_expansion` |
-| Q4.5 | Bond Saves | `bond_that_saves` | `--answer doc4_bonds_strand bond_that_saves` |
-| Q4.6 | Fate | `bonds_fate` | `--answer doc4_bonds_strand bonds_fate` |
-| Q4.7 | Verification | *(no save - confirmation only)* | `--complete 4` after confirmed |
+| Variable | State Key | Save Command |
+|---|---|---|
+| `bonds.faithful_companion` | `faithful_companion` | `--answer doc4_bonds_strand faithful_companion` |
+| `bonds.sacrifice_character` | `sacrifice_character` | `--answer doc4_bonds_strand sacrifice_character` |
+| `bonds.betrayal_source` | `betrayal_source` | `--answer doc4_bonds_strand betrayal_source` |
+| `bonds.bonds_expansion` | `bonds_expansion` | `--answer doc4_bonds_strand bonds_expansion` |
+| `bonds.bond_that_saves` | `bond_that_saves` | `--answer doc4_bonds_strand bond_that_saves` |
+| `bonds.bonds_fate` | `bonds_fate` | `--answer doc4_bonds_strand bonds_fate` |
 
 ---
 
 ## Document 5: Firing Point Blueprints
 
-### FP0: Spark
+The same four keys for each point.
+
+### Spark
 
 **Document key:** `doc5_firing_points.fp0_spark`
 
-| Header | State Key | Save Command |
-|--------|-----------|--------------|
-| Quest Crisis | `quest_crisis` | `--answer doc5_firing_points.fp0_spark quest_crisis` |
-| Fire Crisis | `fire_crisis` | `--answer doc5_firing_points.fp0_spark fire_crisis` |
-| Bonds Crisis | `bonds_crisis` | `--answer doc5_firing_points.fp0_spark bonds_crisis` |
-| Sacrifice | `sacrifice` | `--answer doc5_firing_points.fp0_spark sacrifice` |
+| Variable | State Key | Save Command |
+|---|---|---|
+| `turns.fp0_spark.quest_crisis` | `quest_crisis` | `--answer doc5_firing_points.fp0_spark quest_crisis` |
+| `turns.fp0_spark.fire_crisis` | `fire_crisis` | `--answer doc5_firing_points.fp0_spark fire_crisis` |
+| `turns.fp0_spark.bonds_crisis` | `bonds_crisis` | `--answer doc5_firing_points.fp0_spark bonds_crisis` |
+| `turns.fp0_spark.sacrifice` | `sacrifice` | `--answer doc5_firing_points.fp0_spark sacrifice` |
 
-### FP1: First Firing
+### First Firing
 
 **Document key:** `doc5_firing_points.fp1_first`
 
-| Header | State Key | Save Command |
-|--------|-----------|--------------|
-| Quest Crisis | `quest_crisis` | `--answer doc5_firing_points.fp1_first quest_crisis` |
-| Fire Crisis | `fire_crisis` | `--answer doc5_firing_points.fp1_first fire_crisis` |
-| Bonds Crisis | `bonds_crisis` | `--answer doc5_firing_points.fp1_first bonds_crisis` |
-| Sacrifice | `sacrifice` | `--answer doc5_firing_points.fp1_first sacrifice` |
+| Variable | State Key | Save Command |
+|---|---|---|
+| `turns.fp1_first.quest_crisis` | `quest_crisis` | `--answer doc5_firing_points.fp1_first quest_crisis` |
+| `turns.fp1_first.fire_crisis` | `fire_crisis` | `--answer doc5_firing_points.fp1_first fire_crisis` |
+| `turns.fp1_first.bonds_crisis` | `bonds_crisis` | `--answer doc5_firing_points.fp1_first bonds_crisis` |
+| `turns.fp1_first.sacrifice` | `sacrifice` | `--answer doc5_firing_points.fp1_first sacrifice` |
 
-### FP2: Second Firing
+### Second Firing
 
 **Document key:** `doc5_firing_points.fp2_second`
 
-| Header | State Key | Save Command |
-|--------|-----------|--------------|
-| Quest Crisis | `quest_crisis` | `--answer doc5_firing_points.fp2_second quest_crisis` |
-| Fire Crisis | `fire_crisis` | `--answer doc5_firing_points.fp2_second fire_crisis` |
-| Bonds Crisis | `bonds_crisis` | `--answer doc5_firing_points.fp2_second bonds_crisis` |
-| Sacrifice | `sacrifice` | `--answer doc5_firing_points.fp2_second sacrifice` |
+| Variable | State Key | Save Command |
+|---|---|---|
+| `turns.fp2_second.quest_crisis` | `quest_crisis` | `--answer doc5_firing_points.fp2_second quest_crisis` |
+| `turns.fp2_second.fire_crisis` | `fire_crisis` | `--answer doc5_firing_points.fp2_second fire_crisis` |
+| `turns.fp2_second.bonds_crisis` | `bonds_crisis` | `--answer doc5_firing_points.fp2_second bonds_crisis` |
+| `turns.fp2_second.sacrifice` | `sacrifice` | `--answer doc5_firing_points.fp2_second sacrifice` |
 
-### FP3: Third Firing
+### Third Firing
 
 **Document key:** `doc5_firing_points.fp3_third`
 
-| Header | State Key | Save Command |
-|--------|-----------|--------------|
-| Quest Crisis | `quest_crisis` | `--answer doc5_firing_points.fp3_third quest_crisis` |
-| Fire Crisis | `fire_crisis` | `--answer doc5_firing_points.fp3_third fire_crisis` |
-| Bonds Crisis | `bonds_crisis` | `--answer doc5_firing_points.fp3_third bonds_crisis` |
-| Sacrifice | `sacrifice` | `--answer doc5_firing_points.fp3_third sacrifice` |
+| Variable | State Key | Save Command |
+|---|---|---|
+| `turns.fp3_third.quest_crisis` | `quest_crisis` | `--answer doc5_firing_points.fp3_third quest_crisis` |
+| `turns.fp3_third.fire_crisis` | `fire_crisis` | `--answer doc5_firing_points.fp3_third fire_crisis` |
+| `turns.fp3_third.bonds_crisis` | `bonds_crisis` | `--answer doc5_firing_points.fp3_third bonds_crisis` |
+| `turns.fp3_third.sacrifice` | `sacrifice` | `--answer doc5_firing_points.fp3_third sacrifice` |
 
-### Climax: Willed Surrender
+### Climax
 
 **Document key:** `doc5_firing_points.climax`
 
-| Header | State Key | Save Command |
-|--------|-----------|--------------|
-| Quest Crisis | `quest_crisis` | `--answer doc5_firing_points.climax quest_crisis` |
-| Fire Crisis | `fire_crisis` | `--answer doc5_firing_points.climax fire_crisis` |
-| Bonds Crisis | `bonds_crisis` | `--answer doc5_firing_points.climax bonds_crisis` |
-| Sacrifice | `sacrifice` | `--answer doc5_firing_points.climax sacrifice` |
-
-After all 5 Firing Points: `--complete 5`
+| Variable | State Key | Save Command |
+|---|---|---|
+| `turns.climax.quest_crisis` | `quest_crisis` | `--answer doc5_firing_points.climax quest_crisis` |
+| `turns.climax.fire_crisis` | `fire_crisis` | `--answer doc5_firing_points.climax fire_crisis` |
+| `turns.climax.bonds_crisis` | `bonds_crisis` | `--answer doc5_firing_points.climax bonds_crisis` |
+| `turns.climax.sacrifice` | `sacrifice` | `--answer doc5_firing_points.climax sacrifice` |
 
 ---
 
@@ -155,92 +161,84 @@ After all 5 Firing Points: `--complete 5`
 
 **Document key:** `doc6_shadow`
 
-| Question # | Header | State Key | Save Command |
-|------------|--------|-----------|--------------|
-| Q6.1 | Origin | `origin_parallel` | `--answer doc6_shadow origin_parallel` |
-| Q6.2 | Divergence | `divergence` | `--answer doc6_shadow divergence` |
-| Q6.3 | Want | `antagonist_want` | `--answer doc6_shadow antagonist_want` |
-| Q6.4 | Offer | `compelling_offer` | `--answer doc6_shadow compelling_offer` |
-| Q6.5 | Tempting | `why_tempting` | `--answer doc6_shadow why_tempting` |
-| Q6.6 | Cost | `hidden_cost` | `--answer doc6_shadow hidden_cost` |
-| Q6.7 | Defeat | `defeat_method` | `--answer doc6_shadow defeat_method` |
-| Q6.8 | End | `antagonist_end` | `--answer doc6_shadow antagonist_end` |
-| Q6.9 | Verification | *(no save - confirmation only)* | `--complete 6` after confirmed |
+| Variable | State Key | Save Command |
+|---|---|---|
+| `shadow.origin_parallel` | `origin_parallel` | `--answer doc6_shadow origin_parallel` |
+| `shadow.divergence` | `divergence` | `--answer doc6_shadow divergence` |
+| `shadow.antagonist_want` | `antagonist_want` | `--answer doc6_shadow antagonist_want` |
+| `shadow.compelling_offer` | `compelling_offer` | `--answer doc6_shadow compelling_offer` |
+| `shadow.why_tempting` | `why_tempting` | `--answer doc6_shadow why_tempting` |
+| `shadow.hidden_cost` | `hidden_cost` | `--answer doc6_shadow hidden_cost` |
+| `shadow.defeat_method` | `defeat_method` | `--answer doc6_shadow defeat_method` |
+| `shadow.antagonist_end` | `antagonist_end` | `--answer doc6_shadow antagonist_end` |
 
 ---
 
-## Document 7: Cast Bible
-
-### Protagonist Profile
+## Document 7: Cast Bible (protagonist)
 
 **Document key:** `doc7_cast_bible.protagonist`
 
-| Header | State Key | Save Command |
-|--------|-----------|--------------|
-| Unlit State | `unlit_state` | `--answer doc7_cast_bible.protagonist unlit_state` |
-| Wound | `wound` | `--answer doc7_cast_bible.protagonist wound` |
-| Lie | `lie` | `--answer doc7_cast_bible.protagonist lie` |
+| Variable | State Key | Save Command |
+|---|---|---|
+| `cast.protagonist.unlit_state` | `unlit_state` | `--answer doc7_cast_bible.protagonist unlit_state` |
+| `cast.protagonist.wound` | `wound` | `--answer doc7_cast_bible.protagonist wound` |
+| `cast.protagonist.lie` | `lie` | `--answer doc7_cast_bible.protagonist lie` |
 
-### Character Entries
+---
 
-For each character, use `doc7_cast_bible` with character data:
-- `name` - Character name
-- `role` - Their role in the bonds
-- `relationship` - Their relationship to protagonist
+### Other characters
 
-**Note:** Characters are stored in an array. The save_state.py handles character additions automatically.
-
-After all characters: `--complete 7`
+Save each character the author describes with the character's name as the document part: `--answer doc7_cast_bible.<name> role "..." "..." "..."`. Keep their description in `--words`.
 
 ---
 
 ## Document 8: Mercy Ledger
 
+The same four keys for each mercy.
+
 ### Mercy 1
 
 **Document key:** `doc8_mercy_ledger.mercy_1`
 
-| Header | State Key | Save Command |
-|--------|-----------|--------------|
-| Recipient | `recipient` | `--answer doc8_mercy_ledger.mercy_1 recipient` |
-| Act | `act` | `--answer doc8_mercy_ledger.mercy_1 act` |
-| Cost | `cost` | `--answer doc8_mercy_ledger.mercy_1 cost` |
-| Payoff | `payoff` | `--answer doc8_mercy_ledger.mercy_1 payoff` |
+| Variable | State Key | Save Command |
+|---|---|---|
+| `mercy.mercy_1.recipient` | `recipient` | `--answer doc8_mercy_ledger.mercy_1 recipient` |
+| `mercy.mercy_1.act` | `act` | `--answer doc8_mercy_ledger.mercy_1 act` |
+| `mercy.mercy_1.cost` | `cost` | `--answer doc8_mercy_ledger.mercy_1 cost` |
+| `mercy.mercy_1.payoff` | `payoff` | `--answer doc8_mercy_ledger.mercy_1 payoff` |
 
 ### Mercy 2
 
 **Document key:** `doc8_mercy_ledger.mercy_2`
 
-| Header | State Key | Save Command |
-|--------|-----------|--------------|
-| Recipient | `recipient` | `--answer doc8_mercy_ledger.mercy_2 recipient` |
-| Act | `act` | `--answer doc8_mercy_ledger.mercy_2 act` |
-| Cost | `cost` | `--answer doc8_mercy_ledger.mercy_2 cost` |
-| Payoff | `payoff` | `--answer doc8_mercy_ledger.mercy_2 payoff` |
+| Variable | State Key | Save Command |
+|---|---|---|
+| `mercy.mercy_2.recipient` | `recipient` | `--answer doc8_mercy_ledger.mercy_2 recipient` |
+| `mercy.mercy_2.act` | `act` | `--answer doc8_mercy_ledger.mercy_2 act` |
+| `mercy.mercy_2.cost` | `cost` | `--answer doc8_mercy_ledger.mercy_2 cost` |
+| `mercy.mercy_2.payoff` | `payoff` | `--answer doc8_mercy_ledger.mercy_2 payoff` |
 
 ### Mercy 3
 
 **Document key:** `doc8_mercy_ledger.mercy_3`
 
-| Header | State Key | Save Command |
-|--------|-----------|--------------|
-| Recipient | `recipient` | `--answer doc8_mercy_ledger.mercy_3 recipient` |
-| Act | `act` | `--answer doc8_mercy_ledger.mercy_3 act` |
-| Cost | `cost` | `--answer doc8_mercy_ledger.mercy_3 cost` |
-| Payoff | `payoff` | `--answer doc8_mercy_ledger.mercy_3 payoff` |
+| Variable | State Key | Save Command |
+|---|---|---|
+| `mercy.mercy_3.recipient` | `recipient` | `--answer doc8_mercy_ledger.mercy_3 recipient` |
+| `mercy.mercy_3.act` | `act` | `--answer doc8_mercy_ledger.mercy_3 act` |
+| `mercy.mercy_3.cost` | `cost` | `--answer doc8_mercy_ledger.mercy_3 cost` |
+| `mercy.mercy_3.payoff` | `payoff` | `--answer doc8_mercy_ledger.mercy_3 payoff` |
 
 ### Mercy 4
 
 **Document key:** `doc8_mercy_ledger.mercy_4`
 
-| Header | State Key | Save Command |
-|--------|-----------|--------------|
-| Recipient | `recipient` | `--answer doc8_mercy_ledger.mercy_4 recipient` |
-| Act | `act` | `--answer doc8_mercy_ledger.mercy_4 act` |
-| Cost | `cost` | `--answer doc8_mercy_ledger.mercy_4 cost` |
-| Payoff | `payoff` | `--answer doc8_mercy_ledger.mercy_4 payoff` |
-
-After all 4 mercies: `--complete 8`
+| Variable | State Key | Save Command |
+|---|---|---|
+| `mercy.mercy_4.recipient` | `recipient` | `--answer doc8_mercy_ledger.mercy_4 recipient` |
+| `mercy.mercy_4.act` | `act` | `--answer doc8_mercy_ledger.mercy_4 act` |
+| `mercy.mercy_4.cost` | `cost` | `--answer doc8_mercy_ledger.mercy_4 cost` |
+| `mercy.mercy_4.payoff` | `payoff` | `--answer doc8_mercy_ledger.mercy_4 payoff` |
 
 ---
 
@@ -248,52 +246,41 @@ After all 4 mercies: `--complete 8`
 
 **Document key:** `doc9_world_bible`
 
-| Question # | Header | State Key | Save Command |
-|------------|--------|-----------|--------------|
-| Q9.1 | World Wound | `world_wound` | `--answer doc9_world_bible world_wound` |
-| Q9.2 | Power Source | `power_source` | `--answer doc9_world_bible power_source` |
-| Q9.3 | Limitations | `power_limitations` | `--answer doc9_world_bible power_limitations` |
-| Q9.4 | Previous | `previous_wielders` | `--answer doc9_world_bible previous_wielders` |
-| Q9.5 | Locations | `key_locations` | `--answer doc9_world_bible key_locations` |
-| Q9.6 | Mirror | `world_mirror` | `--answer doc9_world_bible world_mirror` |
-| Q9.7 | Cultures | `cultures` | `--answer doc9_world_bible cultures` |
-| Q9.8 | History | `history` | `--answer doc9_world_bible history` |
-| Q9.9 | Verification | *(no save - confirmation only)* | `--complete 9` after confirmed |
+| Variable | State Key | Save Command |
+|---|---|---|
+| `world.world_wound` | `world_wound` | `--answer doc9_world_bible world_wound` |
+| `world.power_source` | `power_source` | `--answer doc9_world_bible power_source` |
+| `world.power_limitations` | `power_limitations` | `--answer doc9_world_bible power_limitations` |
+| `world.previous_wielders` | `previous_wielders` | `--answer doc9_world_bible previous_wielders` |
+| `world.key_locations` | `key_locations` | `--answer doc9_world_bible key_locations` |
+| `world.world_mirror` | `world_mirror` | `--answer doc9_world_bible world_mirror` |
+| `world.cultures` | `cultures` | `--answer doc9_world_bible cultures` |
+| `world.history` | `history` | `--answer doc9_world_bible history` |
 
 ---
 
-## Quick Reference: Full Command Examples
-
-**New 5-parameter format** - saves question, answer, AND description:
+## Examples
 
 ```bash
-# Save an answer to Document 1 (Burden question)
-python scripts/save_state.py "./kiln-project" --answer doc1_kiln_thesis burden_type "What form does the external burden take in your story?" "Physical object" "An artifact that must be destroyed or protected"
+# The author picked an option
+python scripts/save_state.py "./kiln-project" --answer doc2_quest_strand burden_origin "How does Mara end up with the Ashkey?" "Taken from her teacher" "She pulls it from his hand as he dies"
 
-# Save Fire type
-python scripts/save_state.py "./kiln-project" --answer doc1_kiln_thesis fire_type "What is the nature of the protagonist's Fire?" "Magical ability" "A power that corrupts with use"
+# Kiln filled it in, or the author said "you decide"
+python scripts/save_state.py "./kiln-project" --answer doc3_fire_strand cost_of_use "What does it cost her each time she uses it?" "A memory" "She loses a memory of her own" --by kiln
 
-# Save nested answer (Firing Point)
-python scripts/save_state.py "./kiln-project" --answer doc5_firing_points.fp0_spark quest_crisis "What Quest crisis emerges at Spark?" "Artifact stolen" "The burden is taken by enemy forces"
+# The author typed their own answer
+python scripts/save_state.py "./kiln-project" --answer doc1_kiln_thesis theme "What is the book arguing?" "Other" "In the author's words" --words "you can't outrun what you owe"
 
-# Save nested answer (Mercy)
-python scripts/save_state.py "./kiln-project" --answer doc8_mercy_ledger.mercy_1 recipient "Who receives this mercy?" "Enemy soldier" "A combatant who surrendered"
-
-# Save protagonist info
-python scripts/save_state.py "./kiln-project" --answer doc7_cast_bible.protagonist unlit_state "Who is the protagonist before Spark?" "Restless but trapped" "Has potential but circumstances prevent growth"
-
-# Mark document complete
-python scripts/save_state.py "./kiln-project" --complete 1
-
-# Update progress position
-python scripts/save_state.py "./kiln-project" --progress 2 3
+# Read back everything Kiln believes
+python scripts/load_state.py "./kiln-project" --readback
 ```
 
 **Stored format:**
 ```json
 {
-  "question": "What form does the external burden take in your story?",
-  "answer": "Physical object",
-  "description": "An artifact that must be destroyed or protected"
+  "question": "What does it cost her each time she uses it?",
+  "answer": "A memory",
+  "description": "She loses a memory of her own",
+  "set_by": "kiln"
 }
 ```

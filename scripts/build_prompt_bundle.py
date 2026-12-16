@@ -24,6 +24,7 @@ SOURCES = [
     "rules/no-ai-tells.md",
     "rules/writing-craft.md",
     "skills/kiln-planner/SKILL.md",
+    "skills/kiln-planner/references/question-sequences.md",
     "skills/kiln-outliner/SKILL.md",
     "skills/kiln-writer/SKILL.md",
     "skills/kiln-editor/SKILL.md",

@@ -167,6 +167,37 @@ class PlannerStateInvariants(unittest.TestCase):
         self.assertEqual(sorted(saved - read), [], "answers the author gives but no document shows")
 
 
+    def test_answers_record_who_set_them_and_keep_the_authors_words(self):
+        scripts = ROOT / "skills/kiln-planner/scripts"
+        with tempfile.TemporaryDirectory() as d:
+            def run(*args):
+                r = subprocess.run([sys.executable, *map(str, args)], capture_output=True, text=True, timeout=30)
+                self.assertEqual(r.returncode, 0, r.stderr[-300:])
+                return r.stdout
+            run(scripts / "init_project.py", d, "T", "P")
+            save = scripts / "save_state.py"
+            run(save, d, "--answer", "doc2_quest_strand", "burden_origin", "How?", "Taken", "From her teacher", "--by", "kiln")
+            run(save, d, "--answer", "doc1_kiln_thesis", "theme", "Arguing?", "Other", "Own words", "--words", "you can\u2019t outrun what you owe")
+            run(save, d, "--answer", "doc2_quest_strand", "burden_origin", "How?", "Found", "She finds it")  # reopened
+            state = json.loads((Path(d) / ".kiln/state/planning-state.json").read_text("utf-8"))
+            self.assertEqual(state["answers"]["doc2_quest_strand"]["burden_origin"]["set_by"], "author")
+            self.assertEqual(state["progress"]["total_questions_answered"], 2, "reopening counted twice")
+            sys.path.insert(0, str(scripts))
+            import compile_documents, load_state
+            self.assertEqual(compile_documents.get_answer(state["answers"]["doc1_kiln_thesis"], "theme"),
+                             "you can\u2019t outrun what you owe")
+            run(save, d, "--answer", "doc3_fire_strand", "cost_of_use", "Cost?", "A memory", "One of hers", "--by", "kiln")
+            out = load_state.readback(json.loads((Path(d) / ".kiln/state/planning-state.json").read_text("utf-8")))
+            self.assertIn("fire.cost_of_use: A memory  (Kiln chose)", out)
+            self.assertIn("quest.burden_origin: Found\n", out)
+            # The read-back prints author words; a cp1252 console (PYTHONUTF8=0) must not crash on them
+            env = dict(__import__("os").environ, PYTHONUTF8="0")
+            r = subprocess.run([sys.executable, str(scripts / "load_state.py"), d, "--readback"],
+                               capture_output=True, env=env, timeout=30)
+            self.assertEqual(r.returncode, 0, r.stderr[-300:])
+            self.assertIn("you can\u2019t outrun".encode("utf-8"), r.stdout)
+
+
     def test_documents_keep_non_ascii_answers(self):
         # PYTHONUTF8=0 forces the pre-3.15 Windows default (cp1252) that Kiln's 3.8+ users get.
         code = (

@@ -105,14 +105,16 @@ def display_state(state: dict) -> None:
     
     # Current position
     current_doc = progress["current_document"]
-    current_q = progress["current_question"]
     
+    filled = list(iter_answers(state["answers"]))
+    by_kiln = sum(1 for _, obj in filled if isinstance(obj, dict) and obj.get("set_by") == "kiln")
+    print(f"   Variables filled: {len(filled)} ({by_kiln} by Kiln)")
+    print(f"   Question mode: {project.get('question_mode') or 'infer'}")
+
     if current_doc <= 9:
         doc_name = DOCUMENT_NAMES.get(current_doc, f"Document {current_doc}")
-        total_q = DOCUMENT_QUESTIONS.get(current_doc, "?")
         print(f"\nCurrent Position:")
         print(f"   Document {current_doc}: {doc_name}")
-        print(f"   Question {current_q} of {total_q}")
     else:
         print(f"\n[OK] All documents complete!")
 
@@ -132,6 +134,60 @@ def display_state(state: dict) -> None:
     print("=" * 60)
 
 
+# Short names for the variables in references/question-sequences.md (quest.burden_origin, ...)
+DOC_ALIASES = {
+    "doc1_kiln_thesis": "thesis",
+    "doc2_quest_strand": "quest",
+    "doc3_fire_strand": "fire",
+    "doc4_bonds_strand": "bonds",
+    "doc5_firing_points": "turns",
+    "doc6_shadow": "shadow",
+    "doc7_cast_bible": "cast",
+    "doc8_mercy_ledger": "mercy",
+    "doc9_world_bible": "world",
+}
+
+
+def iter_answers(answers: dict):
+    """Yield (variable, answer_obj) for every saved answer, old string answers included."""
+    def walk(prefix, node):
+        if isinstance(node, str) or (isinstance(node, dict) and "answer" in node):
+            yield prefix, node
+        elif isinstance(node, dict):
+            for key, value in node.items():
+                yield from walk(f"{prefix}.{key}", value)
+        elif isinstance(node, list):  # added characters: [{"name": ..., key: answer}]
+            for char in node:
+                name = char.get("name", "character") if isinstance(char, dict) else "character"
+                for key, value in (char.items() if isinstance(char, dict) else []):
+                    if key != "name":
+                        yield from walk(f"{prefix}.{name}.{key}", value)
+
+    for doc, alias in DOC_ALIASES.items():
+        yield from walk(alias, answers.get(doc, {}))
+
+
+def readback(state: dict) -> str:
+    """One read-back of everything Kiln believes, author's words first, Kiln's choices marked."""
+    lines = []
+    project = state["project"]
+    for field in ("genre", "vibe", "clearest_scene", "wanted_ending", "loved_book", "avoid_book"):
+        if project.get(field):
+            lines.append(f"project.{field}: {project[field]}")
+    kiln_count = 0
+    for variable, obj in iter_answers(state["answers"]):
+        if isinstance(obj, str):
+            lines.append(f"{variable}: {obj}")
+            continue
+        text = obj.get("author_words") or obj.get("answer", "")
+        if obj.get("set_by") == "kiln":
+            kiln_count += 1
+            text += "  (Kiln chose)"
+        lines.append(f"{variable}: {text}")
+    lines.append(f"\n{kiln_count} answers were chosen by Kiln.")
+    return "\n".join(lines)
+
+
 def get_resume_info(state: dict) -> dict:
     """Get information needed to resume the session."""
     progress = state["progress"]
@@ -146,21 +202,27 @@ def get_resume_info(state: dict) -> dict:
 
 
 def main():
+    # Author answers can hold any character; a cp1252 Windows console must not crash on them
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if len(sys.argv) < 2:
-        print("Usage: python load_state.py <project_path>")
+        print("Usage: python load_state.py <project_path> [--readback]")
         sys.exit(1)
     
     project_path = sys.argv[1]
     
     try:
         state = load_state(project_path)
+        if "--readback" in sys.argv[2:]:
+            print(readback(state))
+            return
         display_state(state)
         
         # Output resume info
         resume = get_resume_info(state)
         print(f"\nTo Resume:")
         print(f"   Continue from Document {resume['document']}: {resume['document_name']}")
-        print(f"   Starting at Question {resume['question']}")
+        print("   Start at the first variable with no answer (references/question-sequences.md)")
 
     except FileNotFoundError as e:
         print(f"[ERROR] {e}")

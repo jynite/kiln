@@ -5,6 +5,7 @@ Save state for a Kiln Planner project.
 Usage:
     # Save a single answer with full context
     python save_state.py <project_path> --answer <document> <key> <question> <answer> <description>
+        [--by author|kiln] [--words "<the author's exact words>"]
 
     # Update progress position
     python save_state.py <project_path> --progress <doc_num> <question_num>
@@ -26,7 +27,9 @@ Answer storage format:
     {
         "question": "The full question text",
         "answer": "The selected option label",
-        "description": "The option description"
+        "description": "The option description",
+        "set_by": "author" or "kiln" (Kiln inferred it, or the author said "you decide"),
+        "author_words": "What the author typed, word for word" (only when they typed something)
     }
 """
 
@@ -95,7 +98,8 @@ def save_state(project_path: str, state: dict) -> None:
     print(f"[OK] State saved: {state_path}")
 
 
-def update_answer(project_path: str, document: str, key: str, question_text: str, answer: str, description: str) -> dict:
+def update_answer(project_path: str, document: str, key: str, question_text: str, answer: str,
+                  description: str, set_by: str = "author", author_words: str = None) -> dict:
     """
     Update a single answer in the state with full context.
 
@@ -106,6 +110,8 @@ def update_answer(project_path: str, document: str, key: str, question_text: str
         question_text: The full question that was asked
         answer: The selected option label
         description: The description of the selected option
+        set_by: "author" if the author chose or typed it, "kiln" if Kiln filled it in
+        author_words: the author's exact words, kept as typed
 
     Stores as:
         {
@@ -120,8 +126,11 @@ def update_answer(project_path: str, document: str, key: str, question_text: str
     answer_obj = {
         "question": question_text,
         "answer": answer,
-        "description": description
+        "description": description,
+        "set_by": set_by,
     }
+    if author_words:
+        answer_obj["author_words"] = author_words
 
     # Navigate to the right place in state
     if document == "scope":
@@ -157,37 +166,25 @@ def update_answer(project_path: str, document: str, key: str, question_text: str
         save_state(project_path, state)
         return state
 
-    elif document.startswith("doc5_firing_points"):
-        # Handle nested firing points
-        parts = document.split(".")
-        if len(parts) == 2:
-            state["answers"]["doc5_firing_points"][parts[1]][key] = answer_obj
-        else:
-            state["answers"]["doc5_firing_points"][key] = answer_obj
-    elif document.startswith("doc7_cast_bible"):
-        parts = document.split(".")
-        if len(parts) == 2:
-            if parts[1] == "protagonist":
-                state["answers"]["doc7_cast_bible"]["protagonist"][key] = answer_obj
-            else:
-                # Handle character additions
-                state["answers"]["doc7_cast_bible"]["characters"].append({
-                    "name": parts[1],
-                    key: answer_obj
-                })
-        else:
-            state["answers"]["doc7_cast_bible"][key] = answer_obj
-    elif document.startswith("doc8_mercy_ledger"):
-        parts = document.split(".")
-        if len(parts) == 2:
-            state["answers"]["doc8_mercy_ledger"][parts[1]][key] = answer_obj
-        else:
-            state["answers"]["doc8_mercy_ledger"][key] = answer_obj
+    parts = document.split(".")
+    if document.startswith("doc7_cast_bible") and len(parts) == 2 and parts[1] != "protagonist":
+        # Handle character additions
+        state["answers"]["doc7_cast_bible"]["characters"].append({
+            "name": parts[1],
+            key: answer_obj
+        })
+        is_new = True
     else:
-        state["answers"][document][key] = answer_obj
+        # Nested documents (firing points, mercies, protagonist) live one level down
+        target = state["answers"][parts[0]]
+        if len(parts) == 2:
+            target = target[parts[1]]
+        is_new = key not in target
+        target[key] = answer_obj
 
-    # Update progress
-    state["progress"]["total_questions_answered"] += 1
+    # Reopening an answer replaces it; only a new one counts toward progress
+    if is_new:
+        state["progress"]["total_questions_answered"] += 1
 
     save_state(project_path, state)
     return state
@@ -284,6 +281,9 @@ def set_field(project_path: str, field: str, value: str) -> dict:
 
 
 def main():
+    # Author answers can hold any character; a cp1252 Windows console must not crash on them
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(
         description='Save state for a Kiln Planner project.',
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -294,6 +294,12 @@ Examples:
 
     # Save nested answer (firing points, mercies)
     python save_state.py ./my-project --answer doc5_firing_points.fp0_spark quest_crisis "What Quest crisis demands attention?" "Artifact stolen" "The burden is taken by enemy forces"
+
+    # Kiln filled it in (inferred, or the author said "you decide")
+    python save_state.py ./my-project --answer doc2_quest_strand burden_origin "How does she get it?" "Taken from her teacher" "She pulls it from his hand" --by kiln
+
+    # Keep the author's exact words
+    python save_state.py ./my-project --answer doc1_kiln_thesis theme "What is the book arguing?" "Other" "Own words" --words "you can't outrun what you owe"
 
     # Update progress position
     python save_state.py ./my-project --progress 1 3
@@ -342,6 +348,16 @@ Examples:
         metavar=('LENGTH', 'COMPLEXITY'),
         help='Set project scope: --scope <standard|epic|extended> <single|dual|ensemble>'
     )
+    parser.add_argument(
+        '--by',
+        choices=('author', 'kiln'),
+        default='author',
+        help='With --answer: who set it. "kiln" when Kiln inferred it or the author said "you decide"'
+    )
+    parser.add_argument(
+        '--words',
+        help="With --answer: the author's exact words, kept as typed"
+    )
     group.add_argument(
         '--set',
         nargs=2,
@@ -355,8 +371,9 @@ Examples:
     try:
         if args.answer:
             document, key, question_text, answer, description = args.answer
-            update_answer(args.project_path, document, key, question_text, answer, description)
-            print(f"[OK] Saved: {document}.{key}")
+            update_answer(args.project_path, document, key, question_text, answer, description,
+                          set_by=args.by, author_words=args.words)
+            print(f"[OK] Saved: {document}.{key} (set by {args.by})")
             print(f"   Q: {question_text[:60]}{'...' if len(question_text) > 60 else ''}")
             print(f"   A: {answer} - {description[:40]}{'...' if len(description) > 40 else ''}")
 
